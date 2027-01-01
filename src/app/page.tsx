@@ -1,103 +1,108 @@
 'use client';
 
-import React from 'react';
+import { useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { FeatureCards } from '@/components/FeatureCards';
+import { FlipCard } from '@/components/FlipCard';
 import { hyperspeedPresets } from '@/components/hyperspeedPresets';
 
 // Dynamically import Hyperspeed to avoid SSR issues
-const Hyperspeed = dynamic(() => import('@/components/Hyperspeed'), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full bg-black flex items-center justify-center">
-      <div className="text-white">Loading...</div>
-    </div>
-  ),
-});
+const Hyperspeed = dynamic(() => import('@/components/Hyperspeed'), { ssr: false });
+
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/** Hyperspeed listens for the mouse on its own element, which the page content covers. */
+function setRoadSpeed(isFast: boolean) {
+  document.getElementById('lights')?.dispatchEvent(new MouseEvent(isFast ? 'mousedown' : 'mouseup'));
+}
 
 export default function HomePage() {
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false
+  );
+
   return (
-    <div className="relative w-full min-h-screen overflow-hidden pb-20 md:pb-0">
-      {/* Hyperspeed Background */}
-      <div className="absolute inset-0 z-0">
-        <Hyperspeed effectOptions={hyperspeedPresets.one} />
-      </div>
+    <main className="pb-14 md:pb-0">
+      {/* Holding the mouse down speeds up the road */}
+      <section
+        onPointerDown={() => setRoadSpeed(true)}
+        onPointerUp={() => setRoadSpeed(false)}
+        onPointerLeave={() => setRoadSpeed(false)}
+        onPointerCancel={() => setRoadSpeed(false)}
+        className="relative flex min-h-[calc(100svh-7rem)] items-center overflow-hidden bg-black select-none md:min-h-[calc(100svh-3.5rem)]"
+      >
+        <div className="absolute inset-0">
+          {!prefersReducedMotion && <Hyperspeed effectOptions={hyperspeedPresets.one} />}
+        </div>
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 -bottom-px bg-linear-to-b from-black/60 via-black/10 to-page" />
 
-      {/* Overlay gradient for better text readability */}
-      <div className="absolute inset-0 z-10 bg-linear-to-b from-black/60 via-transparent to-black/80" />
-
-      {/* Content */}
-      <div className="relative z-20 min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-20 md:py-0">
-        <div className="max-w-4xl mx-auto text-center space-y-6 sm:space-y-8">
-          {/* Hero Title */}
-          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-transparent bg-clip-text bg-linear-to-r from-blue-400 via-purple-400 to-pink-400 animate-fadeIn leading-tight">
+        <div className="relative mx-auto w-full max-w-5xl px-5 py-14 text-center">
+          <h1 className="rise text-5xl leading-none font-semibold tracking-tight sm:text-7xl lg:text-8xl">
             AI Interview Prep
           </h1>
-
-          {/* Subtitle */}
-          <p className="text-base sm:text-xl md:text-2xl text-gray-200 max-w-2xl mx-auto leading-relaxed animate-fadeIn px-2">
-            Master your interview skills with AI-powered practice questions and instant feedback
+          <p className="rise mx-auto mt-5 max-w-xl text-lg text-balance text-ink/85 [animation-delay:80ms] sm:text-xl">
+            Practice questions on any topic, with feedback on every answer.
           </p>
-
-          {/* Features */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mt-8 sm:mt-12 max-w-3xl mx-auto">
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-white/20 hover:bg-white/20 transition-all duration-300 animate-fadeIn">
-              <div className="text-3xl sm:text-4xl mb-2 sm:mb-3">🎯</div>
-              <h3 className="text-base sm:text-lg font-semibold text-white mb-1 sm:mb-2">
-                Smart Questions
-              </h3>
-              <p className="text-xs sm:text-sm text-gray-300">
-                AI-generated questions tailored to your topic
-              </p>
-            </div>
-
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-white/20 hover:bg-white/20 transition-all duration-300 animate-fadeIn" style={{ animationDelay: '0.1s' }}>
-              <div className="text-3xl sm:text-4xl mb-2 sm:mb-3">💡</div>
-              <h3 className="text-base sm:text-lg font-semibold text-white mb-1 sm:mb-2">
-                Instant Feedback
-              </h3>
-              <p className="text-xs sm:text-sm text-gray-300">
-                Get detailed AI feedback on your answers
-              </p>
-            </div>
-
-            <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 border border-white/20 hover:bg-white/20 transition-all duration-300 animate-fadeIn" style={{ animationDelay: '0.2s' }}>
-              <div className="text-3xl sm:text-4xl mb-2 sm:mb-3">📊</div>
-              <h3 className="text-base sm:text-lg font-semibold text-white mb-1 sm:mb-2">
-                Track Progress
-              </h3>
-              <p className="text-xs sm:text-sm text-gray-300">
-                Monitor your improvement over time
-              </p>
-            </div>
+          <div className="rise mt-10 [animation-delay:160ms] sm:mt-14">
+            <FeatureCards />
           </div>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mt-8 sm:mt-12 w-full px-2">
-            <Link
-              href="/practice"
-              className="group relative w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-linear-to-r from-blue-600 to-purple-600 text-white text-base sm:text-lg font-semibold rounded-full overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/50 hover:scale-105 text-center"
-            >
-              <span className="relative z-10">Start Practicing</span>
-              <div className="absolute inset-0 bg-linear-to-r from-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="rise mt-10 flex flex-col justify-center gap-3 [animation-delay:240ms] sm:mt-12 sm:flex-row">
+            <Link href="/practice" className="btn-primary min-h-12 rounded-full px-8 text-lg">
+              Start practicing
             </Link>
-
             <Link
               href="/dashboard"
-              className="w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-white/10 backdrop-blur-md text-white text-base sm:text-lg font-semibold rounded-full border-2 border-white/30 hover:bg-white/20 hover:border-white/50 transition-all duration-300 text-center"
+              className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/25 bg-page/55 px-8 text-lg font-medium backdrop-blur-md transition-colors hover:border-white/50"
             >
-              View Dashboard
+              View dashboard
             </Link>
           </div>
-
-          {/* Scroll Indicator */}
-          <div className="hidden sm:block absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <div className="w-6 h-10 rounded-full border-2 border-white/30 flex items-start justify-center p-2">
-              <div className="w-1.5 h-3 bg-white/60 rounded-full" />
-            </div>
-          </div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section className="mx-auto grid max-w-5xl grid-cols-1 gap-10 px-5 py-20 md:grid-cols-[1fr_1.25fr] md:items-center md:gap-16 md:py-32">
+        <div>
+          <h2 className="text-2xl font-medium tracking-tight text-balance sm:text-3xl">
+            Answer first, then turn the card over
+          </h2>
+          <p className="mt-4 text-lg text-muted">
+            Every question has an expected answer on the back. Write yours before you look. The feedback
+            tells you what you covered and what you missed, and your scores are saved to your dashboard.
+          </p>
+        </div>
+
+        <FlipCard
+          showBackLabel="Show expected answer"
+          showFrontLabel="Back to the question"
+          faceClassName="flex min-h-72 flex-col justify-between rounded-xl border border-line bg-card p-6 sm:p-8"
+          front={(flip) => (
+            <>
+              <h3 className="text-xl leading-snug font-medium text-pretty sm:text-2xl">
+                What is a closure in JavaScript, and when would you use one?
+              </h3>
+              <div className="-ml-3">{flip}</div>
+            </>
+          )}
+          back={(flip) => (
+            <>
+              <p className="text-lg leading-relaxed">
+                A closure is a function that keeps access to the variables around it, even after the outer
+                function has returned. Use one to keep data private, or to remember a value between calls.
+              </p>
+              <div className="mt-4 -ml-3">{flip}</div>
+            </>
+          )}
+        />
+      </section>
+    </main>
   );
 }
