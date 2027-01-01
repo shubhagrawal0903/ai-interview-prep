@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import { useAuth, useClerk } from "@clerk/nextjs";
+import { MAX_ANSWER_LENGTH, MAX_TOPIC_LENGTH } from "@/lib/inputLimits";
+
+const SIGNED_OUT_MESSAGE = "You are signed out. Please sign in and try again.";
 
 interface QAPair {
   question: string;
@@ -37,6 +40,10 @@ function QACard({ qa, index, onFeedbackReceived }: { qa: QAPair; index: number; 
         }),
       });
 
+      if (response.status === 401) {
+        setFeedback(`Error: ${SIGNED_OUT_MESSAGE}`);
+        return;
+      }
       if (!response.ok) throw new Error();
 
       const data = await response.json();
@@ -109,6 +116,7 @@ function QACard({ qa, index, onFeedbackReceived }: { qa: QAPair; index: number; 
           value={userAnswer}
           onChange={(e) => setUserAnswer(e.target.value)}
           placeholder="Type your answer here and get instant AI feedback..."
+          maxLength={MAX_ANSWER_LENGTH}
           className="w-full p-4 rounded-xl bg-gray-900/60 text-white placeholder-gray-500 border border-gray-700/50 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm sm:text-base resize-none outline-none"
           rows={4}
           disabled={isGettingFeedback}
@@ -173,6 +181,8 @@ function QACard({ qa, index, onFeedbackReceived }: { qa: QAPair; index: number; 
 }
 
 export default function HomePage() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const { openSignIn } = useClerk();
   const [topic, setTopic] = useState("");
   const [currentTopic, setCurrentTopic] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -241,6 +251,11 @@ export default function HomePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isSignedIn) {
+      openSignIn({ fallbackRedirectUrl: "/practice", signUpFallbackRedirectUrl: "/practice" });
+      return;
+    }
+
     setIsLoading(true);
     updateQaPairs([]);
     setError(null);
@@ -258,6 +273,10 @@ export default function HomePage() {
         body: JSON.stringify({ topic }),
       });
 
+      if (response.status === 401) {
+        setError(SIGNED_OUT_MESSAGE);
+        return;
+      }
       if (!response.ok) throw new Error();
 
       const data = await response.json();
@@ -283,6 +302,10 @@ export default function HomePage() {
         body: JSON.stringify({ topic: currentTopic }),
       });
 
+      if (response.status === 401) {
+        setError(SIGNED_OUT_MESSAGE);
+        return;
+      }
       if (!response.ok) throw new Error();
 
       const data = await response.json();
@@ -348,6 +371,7 @@ export default function HomePage() {
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g., React.js, JavaScript..."
+                  maxLength={MAX_TOPIC_LENGTH}
                   className="w-full p-3 sm:p-4 pr-10 sm:pr-12 rounded-xl bg-gray-900/60 text-white placeholder-gray-500 border border-gray-700/50 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all text-sm sm:text-base outline-none"
                   required
                   disabled={isLoading}
@@ -359,7 +383,7 @@ export default function HomePage() {
 
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || !isLoaded}
                 className="mt-3 sm:mt-4 w-full p-3 sm:p-4 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold text-sm sm:text-base md:text-lg hover:from-blue-700 hover:to-purple-700 disabled:from-gray-700 disabled:to-gray-700 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-blue-500/30 flex items-center justify-center gap-2 sm:gap-3 group"
               >
                 {isLoading ? (
@@ -369,7 +393,9 @@ export default function HomePage() {
                   </>
                 ) : (
                   <>
-                    <span className="text-sm sm:text-base">Generate Interview Questions</span>
+                    <span className="text-sm sm:text-base">
+                      {isLoaded && !isSignedIn ? "Sign In to Generate Questions" : "Generate Interview Questions"}
+                    </span>
                     <svg className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
