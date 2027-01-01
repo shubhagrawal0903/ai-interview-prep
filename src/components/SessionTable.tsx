@@ -1,20 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-
-interface SessionData {
-  question: string;
-  answer: string;
-  userAnswer?: string;
-  feedback?: string;
-}
+import type { SessionItem } from '@/lib/sessionTypes';
 
 interface ScoredSession {
   id: string;
   topic: string;
   score: number;
   date: string;
-  data: SessionData[];
+  data: SessionItem[];
 }
 
 interface SessionTableProps {
@@ -85,7 +79,7 @@ export function SessionTable({ scoredSessions }: SessionTableProps) {
                     <svg className="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    {session.data.length} questions
+                    {session.data.filter((item) => item.ai_feedback).length} of {session.data.length} answered
                   </span>
                 </div>
               </div>
@@ -117,16 +111,16 @@ export function SessionTable({ scoredSessions }: SessionTableProps) {
                       </span>
                       <p className="text-gray-300 font-medium text-sm sm:text-base break-words">{item.question}</p>
                     </div>
-                    {item.userAnswer && (
+                    {item.user_answer && (
                       <div className="ml-6 sm:ml-8 mt-2 sm:mt-3 space-y-2">
                         <div className="text-xs sm:text-sm">
                           <span className="text-gray-400">Your Answer: </span>
-                          <span className="text-gray-300 break-words">{item.userAnswer}</span>
+                          <span className="text-gray-300 break-words">{item.user_answer}</span>
                         </div>
-                        {item.feedback && (
+                        {item.ai_feedback?.feedback && (
                           <div className="text-xs sm:text-sm bg-emerald-900/20 border border-emerald-500/30 rounded-lg p-2 sm:p-3 mt-2">
                             <span className="text-emerald-400 font-semibold">Feedback: </span>
-                            <span className="text-gray-300 break-words">{item.feedback}</span>
+                            <span className="text-gray-300 break-words">{item.ai_feedback.feedback}</span>
                           </div>
                         )}
                       </div>
