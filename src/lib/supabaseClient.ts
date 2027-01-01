@@ -1,19 +1,29 @@
-import { createClient } from '@supabase/supabase-js';
+import 'server-only';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL ??
-  process.env.SUPABASE_URL ??
-  '';
+let client: SupabaseClient | null = null;
 
-const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
-  process.env.SUPABASE_ANON_KEY ??
-  '';
+/**
+ * Server-side Supabase client. It uses the secret key, which bypasses RLS,
+ * so every query must filter by the Clerk user ID itself.
+ *
+ * Created on first use so that a build without the secret key still succeeds.
+ */
+export function getSupabase(): SupabaseClient {
+  if (client) return client;
 
-if (!supabaseUrl.startsWith('http')) {
-  throw new Error(
-    'Invalid supabaseUrl from env: ' + JSON.stringify(supabaseUrl)
-  );
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+
+  if (!url?.startsWith('http')) {
+    throw new Error('NEXT_PUBLIC_SUPABASE_URL is missing or is not a URL');
+  }
+  if (!secretKey) {
+    throw new Error('SUPABASE_SECRET_KEY is missing');
+  }
+
+  client = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return client;
 }
-
-export const supabase = createClient(supabaseUrl, supabaseKey);

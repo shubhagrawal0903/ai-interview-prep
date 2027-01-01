@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useAuth } from '@clerk/nextjs';
-import { getPastSessions, InterviewSession } from '@/lib/db/sessionFetcher';
+import type { InterviewSession, SessionItem } from '@/lib/sessionTypes';
 import { calculateSessionScore } from '@/lib/utils/scoreCalculator';
 import { DashboardSummary } from '@/components/DashboardSummary';
 import { SessionTable } from '@/components/SessionTable';
@@ -13,33 +12,32 @@ interface ScoredSession {
   topic: string;
   score: number;
   date: string;
-  data: any[];
+  data: SessionItem[];
 }
 
 export default function DashboardPage() {
   const [scoredSessions, setScoredSessions] = useState<ScoredSession[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { userId } = useAuth();
 
   useEffect(() => {
     async function loadSessions() {
       try {
-        setIsLoading(true);
-        
-        // Fetch sessions for the logged-in user
-        const sessions = await getPastSessions(userId || undefined);
-        
-        // Process sessions to add scores
-        const processed = sessions.map((session: InterviewSession) => ({
-          id: session.id,
-          topic: session.topic,
-          score: calculateSessionScore(session.session_data),
-          date: session.created_at,
-          data: session.session_data,
-        }));
+        // The API returns only the signed-in user's sessions
+        const response = await fetch('/api/sessions');
+        if (!response.ok) throw new Error(`Sessions API returned ${response.status}`);
 
-        setScoredSessions(processed);
+        const { sessions }: { sessions: InterviewSession[] } = await response.json();
+
+        setScoredSessions(
+          sessions.map((session) => ({
+            id: session.id,
+            topic: session.topic,
+            score: calculateSessionScore(session.session_data),
+            date: session.created_at,
+            data: session.session_data,
+          }))
+        );
       } catch (err) {
         console.error('Error loading sessions:', err);
         setError('Failed to load session history');
@@ -49,7 +47,7 @@ export default function DashboardPage() {
     }
 
     loadSessions();
-  }, [userId]);
+  }, []);
 
   // Calculate averageScore and totalSessions from scoredSessions
   const totalSessions = scoredSessions.length;

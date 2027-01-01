@@ -1,13 +1,33 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
+import { getPastSessions } from '@/lib/db/sessionFetcher';
 import { saveSession } from '@/lib/db/sessionSaver';
+
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export async function GET() {
+  try {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: 'Unauthorized. Please sign in to view your sessions.' },
+        { status: 401 }
+      );
+    }
+
+    return NextResponse.json({ sessions: await getPastSessions(userId) });
+  } catch (error) {
+    console.error('Error in fetch sessions API:', error);
+    return NextResponse.json(
+      { error: 'Failed to load sessions. Please try again.' },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(request: Request) {
   try {
-    // Step 1: Get the logged-in user's ID using Clerk auth
     const { userId } = await auth();
-
-    // Step 2: If no userId, return 401 Unauthorized
     if (!userId) {
       return NextResponse.json(
         { error: 'Unauthorized. Please sign in to save your session.' },
@@ -15,32 +35,24 @@ export async function POST(request: Request) {
       );
     }
 
-    // Step 3: Destructure topic and sessionData from request body
-    const body = await request.json();
-    const { topic, sessionData } = body;
+    const { sessionId, topic, sessionData } = await request.json();
 
-    // Validate required fields
-    if (!topic || !sessionData) {
+    if (
+      typeof sessionId !== 'string' ||
+      !UUID_PATTERN.test(sessionId) ||
+      typeof topic !== 'string' ||
+      !topic ||
+      !Array.isArray(sessionData)
+    ) {
       return NextResponse.json(
-        { error: 'Missing required fields: topic and sessionData' },
+        { error: 'Missing or invalid fields: sessionId, topic and sessionData' },
         { status: 400 }
       );
     }
 
-    // Step 4: Call saveSession with userId
-    const result = await saveSession(topic, sessionData, userId);
-
-    // Step 5: Return 200 success response
-    return NextResponse.json(
-      { 
-        success: true, 
-        message: 'Session saved successfully',
-        data: result.data 
-      },
-      { status: 200 }
-    );
-
-  } catch (error: any) {
+    await saveSession({ sessionId, topic, sessionData, userId });
+    return NextResponse.json({ success: true });
+  } catch (error) {
     console.error('Error in save session API:', error);
     return NextResponse.json(
       { error: 'Failed to save session. Please try again.' },
