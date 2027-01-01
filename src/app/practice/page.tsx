@@ -189,6 +189,7 @@ export default function HomePage() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [qaPairs, setQaPairs] = useState<QAPair[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState("");
   const loadMoreButtonRef = React.useRef<HTMLDivElement>(null);
 
@@ -227,12 +228,14 @@ export default function HomePage() {
           }),
         });
 
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || "Failed to save session");
-        }
+        if (!response.ok) throw new Error(`Sessions API returned ${response.status}`);
+        if (sessionIdRef.current === id) setSaveError(null);
       } catch (error) {
         console.error("Failed to save session to database:", error);
+        // Each save holds the whole session, so retrying once saves every answer
+        if (sessionIdRef.current === id) {
+          setSaveError("Your progress could not be saved.");
+        }
       }
     });
   };
@@ -259,6 +262,7 @@ export default function HomePage() {
     setIsLoading(true);
     updateQaPairs([]);
     setError(null);
+    setSaveError(null);
     setCurrentTopic(topic);
 
     try {
@@ -416,6 +420,26 @@ export default function HomePage() {
               <h4 className="font-semibold text-red-300">Error</h4>
               <p className="text-sm text-gray-200 mt-1">{error}</p>
             </div>
+          </div>
+        )}
+
+        {/* Save Error: fixed, so it is visible next to any question */}
+        {saveError && (
+          <div
+            role="alert"
+            className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md p-4 rounded-xl bg-red-950 border border-red-500/50 shadow-2xl text-white flex items-center justify-between gap-4"
+          >
+            <p className="text-sm text-gray-200">{saveError}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSaveError(null);
+                queueSave(sessionId, currentTopic, qaPairsRef.current);
+              }}
+              className="flex-shrink-0 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm font-semibold transition-colors"
+            >
+              Save again
+            </button>
           </div>
         )}
 
