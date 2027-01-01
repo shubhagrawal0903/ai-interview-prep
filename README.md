@@ -26,7 +26,7 @@ Practice technical interviews on any topic. The app generates questions with Goo
 | AI | Google Gemini (`gemini-2.5-flash`) |
 | Authentication | Clerk |
 | Database | Supabase (PostgreSQL) |
-| 3D background | Three.js, postprocessing |
+| 3D | Three.js, postprocessing, CSS transforms |
 | Hosting and CI | Vercel, GitHub Actions |
 
 ## How it works
@@ -96,7 +96,7 @@ src/
     practice/           Practice page
     dashboard/          Session history and scores
     api/                generate, feedback and sessions routes
-  components/           Dashboard and background components
+  components/           Header, cards and dashboard
   lib/
     db/                 Saves and loads sessions
     supabaseClient.ts   Server-only Supabase client
