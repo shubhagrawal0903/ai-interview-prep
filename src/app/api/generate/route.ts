@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { getDemoQuestions } from "@/lib/demoQuestions";
+import { MAX_TOPIC_LENGTH } from "@/lib/inputLimits";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY || "");
 // Disable demo mode - always use real API
@@ -21,11 +23,20 @@ export async function POST(request: Request) {
   let topic = 'javascript'; // default fallback topic
   
   try {
+    // Every call spends Gemini quota, so only signed-in users may make one
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: "Please sign in to generate questions." }, { status: 401 });
+    }
+
     const body = await request.json();
     topic = body.topic || topic;
 
-    if (!topic) {
-      return NextResponse.json({ error: "Topic is required" }, { status: 400 });
+    if (typeof topic !== "string" || topic.length > MAX_TOPIC_LENGTH) {
+      return NextResponse.json(
+        { error: `Topic must be text of at most ${MAX_TOPIC_LENGTH} characters` },
+        { status: 400 }
+      );
     }
     
     // Use demo mode if enabled or API key is missing

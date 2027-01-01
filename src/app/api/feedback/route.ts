@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { MAX_ANSWER_LENGTH, MAX_QUESTION_LENGTH } from "@/lib/inputLimits";
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY || "");
 // Disable demo mode - always use real API
@@ -11,6 +13,12 @@ function sleep(ms: number) {
 
 export async function POST(request: Request) {
   try {
+    // Every call spends Gemini quota, so only signed-in users may make one
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: "Please sign in to get feedback." }, { status: 401 });
+    }
+
     const body = await request.json();
     const { question, correctAnswer, userAnswer } = body;
 
@@ -19,6 +27,16 @@ export async function POST(request: Request) {
         { error: "Missing required fields (question, correctAnswer, userAnswer)" },
         { status: 400 }
       );
+    }
+
+    const isTextWithin = (value: unknown, max: number) =>
+      typeof value === "string" && value.length <= max;
+    if (
+      !isTextWithin(question, MAX_QUESTION_LENGTH) ||
+      !isTextWithin(correctAnswer, MAX_ANSWER_LENGTH) ||
+      !isTextWithin(userAnswer, MAX_ANSWER_LENGTH)
+    ) {
+      return NextResponse.json({ error: "A field is not text or is too long" }, { status: 400 });
     }
     
     // Use demo mode if enabled
