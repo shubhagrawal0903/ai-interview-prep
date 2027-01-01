@@ -179,61 +179,79 @@ export default function HomePage() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [qaPairs, setQaPairs] = useState<QAPair[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState("");
   const loadMoreButtonRef = React.useRef<HTMLDivElement>(null);
 
-  // Handle feedback received and save session
-  const handleFeedbackReceived = async (index: number, userAnswer: string, feedback: string, isCorrectEnough: boolean) => {
-    try {
-      // Update the qaPairs state with user answer, feedback, and correctness
-      const updatedQaPairs = [...qaPairs];
-      updatedQaPairs[index] = {
-        ...updatedQaPairs[index],
-        userAnswer,
-        feedback,
-        is_correct_enough: isCorrectEnough,
-      };
-      setQaPairs(updatedQaPairs);
+  // Refs hold the latest values for handlers that finish after a slow request
+  const sessionIdRef = React.useRef("");
+  const qaPairsRef = React.useRef<QAPair[]>([]);
+  const saveQueueRef = React.useRef<Promise<void>>(Promise.resolve());
 
-      // Save session to Supabase via API route (with Clerk authentication)
-      const response = await fetch('/api/sessions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          topic: currentTopic,
-          sessionData: updatedQaPairs.map(qa => ({
-            question: qa.question,
-            answer: qa.answer,
-            user_answer: qa.userAnswer,
-            ai_feedback: {
-              feedback: qa.feedback,
-              is_correct_enough: qa.is_correct_enough ?? false,
-            },
-          })),
-        }),
-      });
+  const updateQaPairs = (next: QAPair[]) => {
+    qaPairsRef.current = next;
+    setQaPairs(next);
+  };
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to save session');
+  // Saves run one at a time, so an older save can never overwrite a newer one
+  const queueSave = (id: string, sessionTopic: string, pairs: QAPair[]) => {
+    saveQueueRef.current = saveQueueRef.current.then(async () => {
+      try {
+        const response = await fetch("/api/sessions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId: id,
+            topic: sessionTopic,
+            sessionData: pairs.map((qa) => ({
+              question: qa.question,
+              answer: qa.answer,
+              // Only attempted questions carry an answer and feedback
+              ...(qa.feedback !== undefined && {
+                user_answer: qa.userAnswer,
+                ai_feedback: {
+                  feedback: qa.feedback,
+                  is_correct_enough: qa.is_correct_enough ?? false,
+                },
+              }),
+            })),
+          }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Failed to save session");
+        }
+      } catch (error) {
+        console.error("Failed to save session to database:", error);
       }
+    });
+  };
 
-      const result = await response.json();
-      console.log('Session saved successfully:', result);
-    } catch (error: any) {
-      console.error('Failed to save session to database:', error);
-      // Optionally show error to user
-      // setError('Failed to save your progress. Your data is still available in this session.');
-    }
+  // Handle feedback received and save session
+  const handleFeedbackReceived = (index: number, userAnswer: string, feedback: string, isCorrectEnough: boolean) => {
+    // The user may have started another topic while this feedback was loading
+    if (sessionIdRef.current !== sessionId) return;
+
+    const updatedQaPairs = qaPairsRef.current.map((qa, i) =>
+      i === index ? { ...qa, userAnswer, feedback, is_correct_enough: isCorrectEnough } : qa
+    );
+    updateQaPairs(updatedQaPairs);
+    queueSave(sessionId, currentTopic, updatedQaPairs);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setQaPairs([]);
+    updateQaPairs([]);
     setError(null);
     setCurrentTopic(topic);
 
     try {
+      // One practice run is one saved session, however many answers it has
+      const newSessionId = crypto.randomUUID();
+      sessionIdRef.current = newSessionId;
+      setSessionId(newSessionId);
+
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -243,7 +261,7 @@ export default function HomePage() {
       if (!response.ok) throw new Error();
 
       const data = await response.json();
-      setQaPairs(data);
+      updateQaPairs(data);
     } catch {
       setError("Error generating questions. Try again after 10–15 seconds.");
     } finally {
@@ -268,7 +286,9 @@ export default function HomePage() {
       if (!response.ok) throw new Error();
 
       const data = await response.json();
-      setQaPairs([...qaPairs, ...data]);
+      // The user may have started another topic while this was loading
+      if (sessionIdRef.current !== sessionId) return;
+      updateQaPairs([...qaPairsRef.current, ...data]);
       
       // Scroll to where new questions start (just after the button position)
       setTimeout(() => {
@@ -397,7 +417,7 @@ export default function HomePage() {
 
             {qaPairs.map((qa, index) => (
               <QACard 
-                key={`${currentTopic}-${index}`} 
+                key={`${sessionId}-${index}`} 
                 qa={qa} 
                 index={index}
                 onFeedbackReceived={handleFeedbackReceived}
