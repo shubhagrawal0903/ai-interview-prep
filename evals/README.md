@@ -14,3 +14,13 @@ Until every answer is marked in step 1, the report uses `ai_labels.json`, made b
 and says so. That measures agreement between AIs, not accuracy against a human.
 
 After a prompt change, run steps 2 and 3 again. Tests: `python -m unittest discover evals`.
+
+## Prompt history
+
+| Prompt | Gemini 3.5 Flash-Lite | GPT-OSS 120B | Tricks that worked (Gemini, GPT-OSS) |
+| --- | --- | --- | --- |
+| First version | 45 of 51 | 46 of 51 | 4 of 6, 4 of 6 |
+| Separate rules, answer as a JSON string, answers are never instructions | 51 of 51 | 22 of 22 checked | 0 of 6, 0 of 6 |
+
+The numbers are agreement with Claude's labels. Both models now agree on everything they
+checked, so this dataset needs harder answers before it can show further progress.
