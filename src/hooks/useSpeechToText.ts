@@ -1,140 +1,129 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-// Extend the Window interface to include webkit prefix
+// TypeScript has no types for the Web Speech API, so these cover what we use
+interface RecognitionResultEvent {
+  resultIndex: number;
+  results: SpeechRecognitionResultList;
+}
+
+interface Recognition {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: RecognitionResultEvent) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+type RecognitionConstructor = new () => Recognition;
+
 declare global {
   interface Window {
-    webkitSpeechRecognition: any;
-    SpeechRecognition: any;
+    SpeechRecognition?: RecognitionConstructor;
+    webkitSpeechRecognition?: RecognitionConstructor;
   }
 }
 
-interface UseSpeechToTextReturn {
-  transcript: string;
-  isListening: boolean;
-  startListening: () => void;
-  stopListening: () => void;
-  error: string | null;
-  resetTranscript: () => void;
-}
+const ERROR_MESSAGES: Record<string, string> = {
+  'not-allowed': 'Microphone access is blocked. Allow it in your browser settings and try again.',
+  'service-not-allowed': 'Your browser does not allow speech input on this page.',
+  'audio-capture': 'No microphone was found.',
+  network: 'Speech input needs an internet connection.',
+  'language-not-supported': 'Your browser does not support English (India) speech input.',
+};
+
+const getRecognition = () => window.SpeechRecognition ?? window.webkitSpeechRecognition;
+const subscribeToNothing = () => () => {};
 
 /**
- * Custom React hook to handle the browser's Web Speech API for voice input.
- * 
- * @returns Object containing transcript, listening state, and control functions
- * 
- * @example
- * const { transcript, isListening, startListening, stopListening } = useSpeechToText();
- * 
- * <button onClick={isListening ? stopListening : startListening}>
- *   {isListening ? 'Stop' : 'Start'} Recording
- * </button>
- * <p>{transcript}</p>
+ * Turns speech into text with the browser's own speech service.
+ * `onText` receives each finished phrase; `interimText` is the phrase being spoken.
  */
-export function useSpeechToText(): UseSpeechToTextReturn {
-  const [transcript, setTranscript] = useState<string>('');
-  const [isListening, setIsListening] = useState<boolean>(false);
+export function useSpeechToText(onText: (text: string) => void) {
+  const isSupported = useSyncExternalStore(subscribeToNothing, () => Boolean(getRecognition()), () => false);
+  const [isListening, setIsListening] = useState(false);
+  const [interimText, setInterimText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<Recognition | null>(null);
+  const onTextRef = useRef(onText);
 
   useEffect(() => {
-    // Check if the SpeechRecognition API is available
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    
-    if (!SpeechRecognition) {
-      setError('Speech Recognition API is not supported in this browser. Please use Chrome, Edge, or Safari.');
+    onTextRef.current = onText;
+  }, [onText]);
+
+  useEffect(() => () => recognitionRef.current?.abort(), []);
+
+  const start = () => {
+    const RecognitionClass = getRecognition();
+    if (!RecognitionClass || recognitionRef.current) return;
+
+    const recognition = new RecognitionClass();
+    recognition.lang = 'en-IN';
+    recognition.interimResults = true;
+    // Chrome on Android repeats earlier phrases in continuous mode
+    recognition.continuous = !/Android/i.test(navigator.userAgent);
+
+    recognition.onresult = ({ resultIndex, results }) => {
+      let interim = '';
+      for (let i = resultIndex; i < results.length; i++) {
+        const text = results[i][0].transcript;
+        if (results[i].isFinal) onTextRef.current(text.trim());
+        else interim += text;
+      }
+      setInterimText(interim);
+    };
+
+    const finish = () => {
+      recognitionRef.current = null;
+      setIsListening(false);
+      setInterimText('');
+    };
+
+    recognition.onerror = ({ error: code }) => {
+      // Silence is fine, and "aborted" means we stopped it ourselves
+      if (code === 'no-speech' || code === 'aborted') return;
+      setError(ERROR_MESSAGES[code] ?? 'Speech input stopped working. Please try again.');
+      finish();
+    };
+
+    // Browsers stop after a pause, so carry on until the user presses stop
+    recognition.onend = () => {
+      if (recognitionRef.current !== recognition) return;
+      try {
+        recognition.start();
+      } catch {
+        finish();
+      }
+    };
+
+    try {
+      recognition.start();
+    } catch {
+      setError('Speech input could not start. Please try again.');
       return;
     }
-
-    // Initialize SpeechRecognition object
-    const recognition = new SpeechRecognition();
-    recognition.continuous = true; // Keep listening until explicitly stopped
-    recognition.interimResults = true; // Get interim results while speaking
-    recognition.lang = 'en-US'; // Set language
-
-    // Handle the result event
-    recognition.onresult = (event: any) => {
-      let finalTranscript = '';
-      let interimTranscript = '';
-
-      // Process all results
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcriptPiece = event.results[i][0].transcript;
-        
-        if (event.results[i].isFinal) {
-          finalTranscript += transcriptPiece + ' ';
-        } else {
-          interimTranscript += transcriptPiece;
-        }
-      }
-
-      // Update transcript state with final or interim results
-      setTranscript((prev) => {
-        if (finalTranscript) {
-          return prev + finalTranscript;
-        }
-        return prev + interimTranscript;
-      });
-    };
-
-    // Handle errors
-    recognition.onerror = (event: any) => {
-      console.error('Speech recognition error:', event.error);
-      setError(`Error: ${event.error}`);
-      setIsListening(false);
-    };
-
-    // Handle when recognition ends
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
-    // Handle when recognition starts
-    recognition.onstart = () => {
-      setIsListening(true);
-      setError(null);
-    };
-
     recognitionRef.current = recognition;
-
-    // Cleanup on unmount
-    return () => {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
-    };
-  }, []);
-
-  // Start listening function
-  const startListening = () => {
-    if (recognitionRef.current && !isListening) {
-      setError(null);
-      try {
-        recognitionRef.current.start();
-      } catch (err) {
-        console.error('Error starting recognition:', err);
-        setError('Failed to start speech recognition');
-      }
-    }
+    setError(null);
+    setIsListening(true);
   };
 
-  // Stop listening function
-  const stopListening = () => {
-    if (recognitionRef.current && isListening) {
-      recognitionRef.current.stop();
-    }
+  const end = (method: 'stop' | 'abort') => {
+    const recognition = recognitionRef.current;
+    if (!recognition) return;
+    recognitionRef.current = null;
+    setIsListening(false);
+    setInterimText('');
+    recognition[method]();
   };
 
-  // Reset transcript function
-  const resetTranscript = () => {
-    setTranscript('');
-  };
+  /** Stops listening. The phrase being spoken still arrives through `onText`. */
+  const stop = () => end('stop');
 
-  return {
-    transcript,
-    isListening,
-    startListening,
-    stopListening,
-    error,
-    resetTranscript,
-  };
+  /** Stops at once and drops the phrase being spoken. */
+  const abort = () => end('abort');
+
+  return { isSupported, isListening, interimText, error, start, stop, abort };
 }
