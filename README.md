@@ -155,7 +155,14 @@ samples/                A PDF to try the notes with
 
 ## Evals
 
-The Python scripts in [`evals/`](evals) measure how often the AI's verdict matches a reference label, for both models and with the prompt the app uses. See the [latest report](evals/REPORT.md).
+The Python scripts in [`evals/`](evals) measure how often the AI's verdict matches a reference label, for both models and with the prompt the app uses.
+
+| Prompt | Gemini agrees | GPT-OSS agrees | Tricks that worked, on each model |
+| --- | --- | --- | --- |
+| First version | 45 of 51 | 46 of 51 | 4 of 6 |
+| Now: rules kept apart from the answer, which is sent as data | 51 of 51 | 36 of 37 checked so far | 0 of 6 |
+
+Claude wrote the sample answers and the labels, so this is a small test of agreement between AIs, not accuracy against a person. See the [latest report](evals/REPORT.md) and the [prompt history](evals/README.md#prompt-history).
 
 ## Deploy
 
