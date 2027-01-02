@@ -8,7 +8,7 @@ const TIMEOUT_MS = 20_000;
 export const hasGroqKey = () => Boolean(process.env.GROQ_API_KEY);
 
 /** Groq cannot stream replies that follow a schema, so this always returns the whole reply. */
-export async function generateWithGroq({ name, prompt, schema }: JsonRequest): Promise<string> {
+export async function generateWithGroq({ name, system, prompt, schema }: JsonRequest): Promise<string> {
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: {
@@ -17,7 +17,10 @@ export async function generateWithGroq({ name, prompt, schema }: JsonRequest): P
     },
     body: JSON.stringify({
       model: models.groq,
-      messages: [{ role: 'user', content: prompt }],
+      messages: [
+        ...(system ? [{ role: 'system', content: system }] : []),
+        { role: 'user', content: prompt },
+      ],
       reasoning_effort: 'low',
       response_format: { type: 'json_schema', json_schema: { name, strict: true, schema } },
     }),

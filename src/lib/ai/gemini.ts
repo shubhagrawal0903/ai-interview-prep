@@ -5,11 +5,12 @@ import type { JsonRequest } from './types';
 
 const TIMEOUT_MS = 20_000;
 
-function createRequest({ prompt, schema }: JsonRequest) {
+function createRequest({ system, prompt, schema }: JsonRequest) {
   return {
     model: models.gemini,
     contents: prompt,
     config: {
+      systemInstruction: system,
       responseMimeType: 'application/json',
       responseJsonSchema: schema,
       abortSignal: AbortSignal.timeout(TIMEOUT_MS),
