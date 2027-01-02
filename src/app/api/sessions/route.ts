@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { getPastSessions } from '@/lib/db/sessionFetcher';
 import { saveSession } from '@/lib/db/sessionSaver';
-
-const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+import { isUuid } from '@/lib/utils/isUuid';
 
 export async function GET() {
   try {
@@ -38,8 +37,7 @@ export async function POST(request: Request) {
     const { sessionId, topic, sessionData } = await request.json();
 
     if (
-      typeof sessionId !== 'string' ||
-      !UUID_PATTERN.test(sessionId) ||
+      !isUuid(sessionId) ||
       typeof topic !== 'string' ||
       !topic ||
       !Array.isArray(sessionData)
