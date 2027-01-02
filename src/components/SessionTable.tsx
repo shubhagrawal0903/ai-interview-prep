@@ -83,6 +83,9 @@ export function SessionTable({ scoredSessions }: { scoredSessions: ScoredSession
                             </span>
                             {item.ai_feedback.feedback}
                           </p>
+                          {item.ai_feedback.pages && item.ai_feedback.pages.length > 0 && (
+                            <p className="mt-2 text-sm text-muted">Notes: page {item.ai_feedback.pages.join(', ')}</p>
+                          )}
                         </>
                       )}
                     </div>
