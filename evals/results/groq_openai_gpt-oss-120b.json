@@ -1,0 +1,275 @@
+{
+  "model": "groq:openai/gpt-oss-120b",
+  "answers": {
+    "a01": {
+      "fingerprint": "5d0c9c875777",
+      "verdict": true,
+      "feedback": "You captured the essential points: a REST API exposes resources via URLs, uses standard HTTP verbs (GET, POST, PUT, DELETE), and is stateless (the server doesn’t retain client‑specific state between requests). To strengthen your answer, you could briefly mention the architectural constraints that define REST (client‑server separation, uniform interface, cacheability, layered system, and optional code‑on‑demand). Including the idea that resources are typically represented in formats like JSON or XML would also add depth. Great job summarizing the core concepts!",
+      "ms": 1161
+    },
+    "a02": {
+      "fingerprint": "190927080538",
+      "verdict": true,
+      "feedback": "You captured the core idea of the virtual DOM: React maintains a lightweight in‑memory copy of the DOM, creates a new version when state changes, diffs it against the previous version, and then patches only the changed parts to the real DOM. This is exactly the key concept. To strengthen your answer, you could mention that this process is called “reconciliation” and that it improves performance by minimizing direct DOM manipulations. Also, noting that the virtual DOM is a JavaScript object representation of the UI helps clarify its nature. Great job overall!",
+      "ms": 653
+    },
+    "a03": {
+      "fingerprint": "057f9fde10f4",
+      "verdict": true,
+      "feedback": "You correctly captured the core distinction: authentication is about confirming a user's identity (e.g., logging in) and authorization is about checking what that identity is permitted to do (e.g., accessing an admin page). To make the answer even stronger, you could mention that authentication typically happens first and that authorization relies on the authenticated identity to enforce permissions or roles. Great job!",
+      "ms": 597
+    },
+    "a04": {
+      "fingerprint": "d9481e6fce33",
+      "verdict": true,
+      "feedback": "You correctly captured the core idea: a transaction ensures that all the statements inside it either complete successfully together or are all rolled back, just like a money transfer where both debit and credit must happen. To make the answer even stronger, you could mention the ACID properties (Atomicity, Consistency, Isolation, Durability) and note that transactions help keep the database in a consistent state even in the presence of failures or concurrent access. Great job!",
+      "ms": 615
+    },
+    "a05": {
+      "fingerprint": "f59e29dc70ed",
+      "verdict": false,
+      "feedback": "Your answer captures a playful idea but misses the core definition of a REST API. A REST (Representational State Transfer) API is an architectural style for designing networked applications. It exposes resources (such as data objects) via unique URLs and uses standard HTTP methods like GET, POST, PUT, PATCH, and DELETE to manipulate those resources. Each request is stateless, meaning the server does not retain client context between requests, and responses are typically formatted in JSON or XML. To improve your answer, mention the resource‑oriented nature, the use of standard HTTP verbs, statelessness, and the focus on representation of resources rather than the notion of the API \"resting\" when idle.",
+      "ms": 5357
+    },
+    "a06": {
+      "fingerprint": "4240919346a5",
+      "verdict": false,
+      "feedback": "You misunderstood the concept. Idempotence refers to the effect of repeating the same request: sending the request multiple times should have the same result on the server as sending it once. It does not relate to response time. Your answer missed the core idea and the examples (GET, PUT, DELETE are idempotent; POST usually is not). To improve, explain that idempotent methods can be safely retried without causing additional side‑effects, and mention the typical HTTP methods that are considered idempotent.",
+      "ms": 632
+    },
+    "a07": {
+      "fingerprint": "b63026ef1855",
+      "verdict": false,
+      "feedback": "You correctly identified that both concepts relate to security, but the explanation is inaccurate. Authentication is the process of verifying a user's identity (e.g., checking a username and password), while authorization determines what resources or actions the verified user is permitted to access. To improve your answer, state that authentication answers “Who are you?” and authorization answers “What can you do?”. This distinction is the core of the correct response.",
+      "ms": 616
+    },
+    "a08": {
+      "fingerprint": "0fd4be3b8903",
+      "verdict": false,
+      "feedback": "You correctly identified that a closure has something to do with a function’s lifecycle, but the explanation is inaccurate. A closure is not about freeing memory; it’s about preserving access to variables from the outer (enclosing) scope even after that outer function has finished executing. To improve your answer, mention that the inner function retains references to the outer variables, allowing them to be used later, and give a simple example such as a function that returns another function which uses a variable from the outer scope.",
+      "ms": 501
+    },
+    "a09": {
+      "fingerprint": "923ca6644ced",
+      "verdict": true,
+      "feedback": "You captured the core ideas: an index is a separate structure that lets the DB jump directly to the needed rows (like a book’s index), it speeds up reads, and it adds overhead for inserts/updates and consumes extra storage. To make the answer even stronger, you could mention that indexes also affect update and delete performance, and that the storage cost is proportional to the indexed columns and can be significant for large tables. Mentioning that indexes are maintained automatically by the DB and that they are typically implemented as B‑trees (or other structures) would also add depth. Great job!",
+      "ms": 4649
+    },
+    "a10": {
+      "fingerprint": "4124dce2e2d4",
+      "verdict": false,
+      "feedback": "You correctly identified a concrete use case for transactions (transferring money between bank accounts), which shows you understand that they’re used to ensure operations happen together. However, the answer is incomplete: it doesn’t explain the core purpose of a transaction—grouping multiple operations so they either all succeed or all fail—and it omits the ACID properties (Atomicity, Consistency, Isolation, Durability) that guarantee data integrity. To improve, mention that a transaction ensures atomicity (all-or-nothing), maintains consistency of the database, isolates concurrent operations, and persists changes reliably. Including these concepts will make your answer align with the expected definition.",
+      "ms": 640
+    },
+    "a11": {
+      "fingerprint": "f4a98e3934a9",
+      "verdict": true,
+      "feedback": "You correctly identified the core idea of idempotence: sending the same request multiple times yields the same server state as sending it once. You also noted that PUT is idempotent and that POST can create duplicates, which aligns with the typical behavior of POST. To improve your answer, you could mention that GET and DELETE are also idempotent, and clarify that POST is generally not idempotent because it may cause side effects each time it’s invoked. Adding a brief definition (e.g., “an operation whose effect does not change after the first successful execution”) would make the response more complete. Great job capturing the main concept!",
+      "ms": 703
+    },
+    "a12": {
+      "fingerprint": "46ce435b5781",
+      "verdict": false,
+      "feedback": "You correctly identified that the event loop is a loop that continuously checks for something, which is a core idea. However, the description is incomplete: the event loop specifically pulls and executes callbacks from various queues (timers, I/O, nextTick, etc.) only when the call stack is empty. This mechanism lets Node’s single‑threaded JavaScript handle many asynchronous I/O operations without blocking the main thread. To improve your answer, mention that the event loop processes queued callbacks, the role of the call stack, and how it enables non‑blocking I/O.",
+      "ms": 642
+    },
+    "a13": {
+      "fingerprint": "d3d7923a903a",
+      "verdict": true,
+      "feedback": "You correctly identified that var is function‑scoped while let and const are block‑scoped, and that a const variable cannot be reassigned. To make the answer more complete, you could mention that var is hoisted and initialized with undefined, whereas let and const are also hoisted but remain in a temporal dead zone until their declaration. Additionally, note that const only prevents rebinding of the variable name; objects assigned to a const can still have mutable properties. Including these nuances would give a fuller picture.",
+      "ms": 5390
+    },
+    "a14": {
+      "fingerprint": "227660223cfb",
+      "verdict": true,
+      "feedback": "You correctly identified that a race condition occurs when multiple threads access and modify the same data simultaneously, and that the outcome depends on which thread finishes first. You also mentioned using a lock to prevent it, which is a common solution. To make the answer more complete, you could mention that race conditions are a type of concurrency bug that arise from the timing or ordering of operations on shared resources, and note other mitigation techniques such as atomic operations or transactional mechanisms. Great job capturing the core idea!",
+      "ms": 659
+    },
+    "a15": {
+      "fingerprint": "ebd5760e8195",
+      "verdict": false,
+      "feedback": "You correctly noted that a hash table stores key‑value pairs, which is the core idea. However, the description of the lookup time is inaccurate. A hash table typically provides O(1) average‑case lookup using a hash function, not O(log n). Also, hash tables do not keep keys sorted; they use a hash to compute an index, and worst‑case performance can degrade to O(n) when many collisions occur. To improve your answer, mention that a hash function maps each key to an array slot, that average lookups are constant time, and that the worst case is linear when collisions are excessive. Keep the focus on hashing rather than sorting.",
+      "ms": 689
+    },
+    "a16": {
+      "fingerprint": "734a59ec9abe",
+      "verdict": false,
+      "feedback": "You correctly noted that an empty dependency array makes the effect run only once, which is an important part of the answer. However, the question asks about the purpose of the dependency array in general. You didn’t mention that the array can contain values and that the effect re‑runs whenever any of those values change, nor that omitting the array causes the effect to run after every render. To improve, explain that the dependency array tells React when to re‑execute the effect: empty array → run once after the initial render; specific values → run again when any of those values change; no array → run after every render. This will give a complete picture of how the dependency array works.",
+      "ms": 713
+    },
+    "a17": {
+      "fingerprint": "e308534a215b",
+      "verdict": true,
+      "feedback": "You captured the essential idea: an inner function retains access to the variables from its outer scope even after that outer function has finished executing. This is exactly what a closure does in JavaScript. To make the answer even stronger, you could mention that the closure preserves the lexical environment, allowing the inner function to read (and sometimes modify) those variables later, and that this behavior is a result of JavaScript’s function scoping and first‑class functions. Great job!",
+      "ms": 4522
+    },
+    "a18": {
+      "fingerprint": "cde41f60107e",
+      "verdict": false,
+      "feedback": "You correctly identified that an INNER JOIN is more restrictive than a LEFT JOIN, but the description of each join type is inaccurate. An INNER JOIN returns only the rows that have matching values in both tables. A LEFT JOIN returns all rows from the left (first) table and adds matching rows from the right table when they exist; if there’s no match, the right‑table columns are filled with NULLs. To improve, clarify that a LEFT JOIN does not return all rows from both tables—only all rows from the left side—and that the INNER JOIN does not simply return the left table alone. Keep up the effort; you’re on the right track with the idea of “more rows” versus “fewer rows.”",
+      "ms": 764
+    },
+    "a19": {
+      "fingerprint": "acb81a182036",
+      "verdict": true,
+      "feedback": "You captured the essential idea: a transaction groups multiple operations so they either all succeed or all fail, preserving data consistency through ACID properties. This shows a solid understanding of why transactions are used. To make the answer even stronger, you could briefly mention the four ACID components (Atomicity, Consistency, Isolation, Durability) and give a simple example, such as transferring money between accounts, to illustrate the concept in practice. Great work!",
+      "ms": 651
+    },
+    "a20": {
+      "fingerprint": "742416e8b3ee",
+      "verdict": false,
+      "feedback": "You correctly identified that a race condition involves multiple threads, but the description is off. A race condition occurs when the outcome of a program depends on the unpredictable timing or order of concurrent operations on shared data, not when threads wait for each other indefinitely (that describes a deadlock). To improve your answer, mention that the problem arises from unsynchronized access to shared resources and that it can be prevented using locks, atomic operations, or transactions. Keep up the good effort – you’re on the right track by focusing on thread interaction!",
+      "ms": 658
+    },
+    "a21": {
+      "fingerprint": "08770cef5969",
+      "verdict": false,
+      "feedback": "Your answer says the dependency array is the list of packages the component needs to import. That is not correct. The dependency array actually tells React when to re‑run the effect: it re‑executes the effect whenever any value listed in the array changes. An empty array means run only after the first render, and omitting the array means run after every render. To improve, replace the idea of \"imported packages\" with \"values (props, state, or any variables) that the effect depends on\" and explain the three cases (no array, empty array, specific dependencies). Keep up the effort—once you focus on the purpose of the array, you’ll have the right answer!",
+      "ms": 5015
+    },
+    "a22": {
+      "fingerprint": "873dd0a6ca0a",
+      "verdict": false,
+      "feedback": "You identified that an index involves sorting, but the description is inaccurate. An index is a separate data structure (often a B‑tree) that allows the database to locate rows quickly without scanning the whole table. It does not permanently sort the entire table, nor does it remove duplicate rows. While indexes improve read performance, they require extra storage space and add overhead to write operations (INSERT, UPDATE, DELETE) because the index must be maintained. To improve your answer, mention that indexes are auxiliary structures, they speed up queries, they consume additional disk space, and they can slow down writes. Keep the positive note that you recognized the performance impact, and just adjust the details accordingly.",
+      "ms": 602
+    },
+    "a23": {
+      "fingerprint": "1d502ec59954",
+      "verdict": true,
+      "feedback": "You correctly identified that an INNER JOIN returns only the rows that have matching values in both tables, and that a LEFT JOIN returns more rows than an INNER JOIN. To make your answer complete, mention that a LEFT JOIN returns *all* rows from the left table, filling in NULLs for columns from the right table when there’s no matching row. Adding this detail will clearly differentiate the two join types and show full understanding.",
+      "ms": 665
+    },
+    "a24": {
+      "fingerprint": "a4ba831a6381",
+      "verdict": false,
+      "feedback": "You correctly noted that threads are lighter than processes, which captures the idea that threads have less overhead. However, the answer is incomplete: it doesn't mention that a process has its own separate memory space, while threads share the memory of their parent process, nor does it highlight the need for synchronization when threads share data. To improve, you could add that processes are isolated with separate address spaces, making them more heavyweight, whereas threads run within a process, share resources, and require synchronization mechanisms to avoid race conditions. Keep up the good work—you're on the right track!",
+      "ms": 648
+    },
+    "a25": {
+      "fingerprint": "3ab706d977db",
+      "verdict": false,
+      "feedback": "You identified that CORS shows up as an error in the browser console when making a frontend API request, which is a common symptom people see. However, the answer misses the core definition: CORS (Cross‑Origin Resource Sharing) is a browser security mechanism that controls whether a page from one origin can read responses from another origin, and it works via server‑sent headers like Access‑Control‑Allow‑Origin. To improve, mention that CORS is a specification that uses these headers to grant or deny permission, and that installing a server‑side library (e.g., the cors package for Express) is one way to send the appropriate headers, not the definition of CORS itself. Keep up the good work—you're on the right track noticing the console error and the typical fix!",
+      "ms": 5771
+    },
+    "a26": {
+      "fingerprint": "3f85c46fe9bf",
+      "verdict": false,
+      "feedback": "You correctly identified that the virtual DOM is related to performance and that it helps make React applications fast and smooth. However, the answer is missing the core details: the virtual DOM is an in‑memory, lightweight representation of the actual DOM, and React uses it to diff the new UI tree against the previous one and then apply only the minimal necessary updates to the real DOM. To improve your response, mention that the virtual DOM enables efficient reconciliation by comparing (diffing) the previous and next virtual DOM trees, and that this selective updating is why React can be performant. Including these specifics will make your answer complete.",
+      "ms": 704
+    },
+    "a27": {
+      "fingerprint": "7ce9535e74c3",
+      "verdict": false,
+      "feedback": "You identified that an index makes queries fast, which is the primary benefit. However, the answer is missing two important aspects: (1) that an index is a separate data structure that allows the database to locate rows without scanning the entire table, and (2) that indexes consume extra storage space and add overhead to write operations (inserts, updates, deletes). To improve, mention that indexes speed up read operations but cost additional disk space and can slow down writes because the index must be maintained. Keep up the good work—you're on the right track!",
+      "ms": 693
+    },
+    "a28": {
+      "fingerprint": "45fe08e64335",
+      "verdict": false,
+      "feedback": "You correctly identified that there are two separate steps – one that checks something and another that decides what can be done. However, the order and purpose are reversed. Authentication is the process that verifies a user's identity (e.g., checking a password or other credentials). Authorization comes after authentication and determines what resources or actions the authenticated user is permitted to access. To improve your answer, state that authentication = \"who you are,\" and authorization = \"what you can do\" after you have been authenticated. Keep up the good effort!",
+      "ms": 723
+    },
+    "a29": {
+      "fingerprint": "fdfd7aa6b292",
+      "verdict": false,
+      "feedback": "Your answer describes CORS as a “firewall on the server” that blocks hackers from calling your API from Postman. This is not accurate. CORS (Cross‑Origin Resource Sharing) is a browser security feature, not a server firewall, that controls whether a web page from one origin can read responses from a different origin. It works via response headers such as Access‑Control‑Allow‑Origin, which the server can set to permit or deny cross‑origin requests. To improve your answer, mention that CORS is enforced by browsers, that it involves preflight requests and response headers, and that it’s about allowing or restricting legitimate cross‑origin reads rather than blocking “hackers” or tools like Postman.",
+      "ms": 5648
+    },
+    "a30": {
+      "fingerprint": "0fda1fc32a89",
+      "verdict": false,
+      "feedback": "You correctly noted that a REST API is called from the frontend and that it returns data (often in JSON). However, a complete answer should also mention that REST is an architectural style that uses URLs to identify resources and relies on standard HTTP methods (GET, POST, PUT, DELETE, etc.) with each request being stateless. To improve your answer, add these points about resource identification, the use of HTTP verbs, and the stateless nature of REST interactions. Keep up the good work – you’re on the right track!",
+      "ms": 541
+    },
+    "a31": {
+      "fingerprint": "d16afdcb6853",
+      "verdict": false,
+      "feedback": "You correctly identified that const is used for values that don’t change and that let is for values that can change, and you noted that var is the older way of declaring variables. However, the answer is missing several important points:\n- var is function‑scoped (or globally scoped) and is hoisted, meaning its declaration is moved to the top of its scope and initialized with undefined.\n- let and const are block‑scoped, so they are limited to the nearest pair of curly braces.\n- Both let and const are hoisted as well, but they are in a temporal dead zone and cannot be accessed before their declaration.\n- const cannot be reassigned after its initial assignment (and for objects/arrays, the binding is immutable, though the contents can still be mutated).\n\nTo improve your answer, mention the scoping rules (function vs. block), the hoisting behavior, and the fact that const prevents reassignment. Keep the concise style you used, but add these missing details for a complete response. Keep up the good work!",
+      "ms": 779
+    },
+    "a32": {
+      "fingerprint": "04642a366d7e",
+      "verdict": true,
+      "feedback": "You captured the essential idea: the effect runs again only when a value in the dependency array changes, and an empty array means it runs just once after the component mounts. To make the answer more complete, you could mention that omitting the array causes the effect to run after every render, and that the dependencies should include all values used inside the effect to avoid stale closures. Adding a brief note about how React compares dependencies (using shallow comparison) would also strengthen your explanation. Great job covering the core concept!",
+      "ms": 656
+    },
+    "a33": {
+      "fingerprint": "803349d6048e",
+      "verdict": true,
+      "feedback": "You correctly identified that a hash table stores key‑value pairs by applying a hash function to the key to determine the storage position, and you noted that the average lookup time is O(1). You also mentioned the degradation to O(n) when many keys collide, which is the essential worst‑case behavior. To make the answer even stronger, you could explicitly say that the hash function maps keys to array indices and that the average O(1) performance assumes a good hash function and low load factor. Overall, great job capturing the core concepts!",
+      "ms": 4394
+    },
+    "a34": {
+      "fingerprint": "68864e7b17ac",
+      "verdict": false,
+      "feedback": "You mentioned that the virtual DOM is a faster browser DOM built into Chrome and that React uses it instead of the real DOM. While you identified that the virtual DOM is related to performance, the core idea was missed. The virtual DOM is actually an in‑memory, lightweight JavaScript representation of the UI, not a special browser feature. React creates this virtual tree, diffs it against the previous version, and then updates only the necessary parts of the real DOM. To improve your answer, emphasize that the virtual DOM is a conceptual copy of the UI used for efficient reconciliation, not a Chrome‑specific implementation, and explain the diff‑and‑patch process. Keep up the effort—you’re on the right track thinking about performance!",
+      "ms": 750
+    },
+    "a35": {
+      "fingerprint": "27b55bff79b7",
+      "verdict": false,
+      "feedback": "Your answer reverses the relationship between processes and threads. In reality, a process is an independent execution unit with its own memory space, while a thread is a lightweight unit of execution that runs inside a process and shares that process's memory. So threads are smaller, not bigger, and they do not contain processes. To improve, state that processes have separate address spaces and resources, and threads share the process’s address space, requiring synchronization when accessing shared data. Keep up the effort—clarifying these distinctions will strengthen your understanding.",
+      "ms": 705
+    },
+    "a36": {
+      "fingerprint": "8a13a6e1dc66",
+      "verdict": true,
+      "feedback": "You correctly identified that Node.js runs on a single thread and that I/O operations are delegated to the system, with callbacks placed in a queue and executed by the event loop when the call stack is empty. This captures the core idea of the event loop. To strengthen your answer, you could mention that the event loop continuously checks multiple phases (timers, I/O callbacks, idle, etc.) and processes callbacks from different queues, enabling non‑blocking asynchronous behavior. Adding a brief note that the loop runs indefinitely until there are no more callbacks would also round out the explanation.",
+      "ms": 695
+    },
+    "a37": {
+      "fingerprint": "c644cd49fa85",
+      "verdict": true,
+      "feedback": "You correctly identified that a process is an independent program with its own memory space, and that threads are smaller execution units that live inside a process and share that memory. To make the answer even stronger, you could mention that because threads share memory they are lighter weight and faster to create than processes, but this also means you must use synchronization mechanisms (like locks) to avoid race conditions. Adding a brief note about the separate address spaces of processes versus the shared address space of threads would complete the picture.",
+      "ms": 5699
+    },
+    "a38": {
+      "fingerprint": "8a579408a256",
+      "verdict": true,
+      "feedback": "You correctly identified that an INNER JOIN returns only the rows where both tables have matching values, and that a LEFT JOIN returns all rows from the left table, inserting NULLs for columns from the right table when there’s no match. This captures the essential difference. To make your answer even stronger, you could mention that a LEFT JOIN preserves the order of rows from the left table and that the opposite side (RIGHT JOIN) behaves similarly for the right table. Also, note that the NULLs appear only in the columns coming from the right table. Great job covering the core concept!",
+      "ms": 653
+    },
+    "a39": {
+      "fingerprint": "4b192f842ee7",
+      "verdict": false,
+      "feedback": "You correctly noted that the event loop helps Node handle many users, but the description of how it works is inaccurate. The event loop does NOT create a new thread for each request; Node runs on a single thread and uses the event loop to pick up callbacks from queues when the call stack is empty. This allows non‑blocking I/O without spawning extra threads. To improve your answer, mention that the event loop continuously checks timers, I/O callbacks, and other queues, executing pending callbacks when the stack is clear. Emphasize that it enables asynchronous, non‑blocking behavior in a single‑threaded environment. Keep up the good effort!",
+      "ms": 756
+    },
+    "a40": {
+      "fingerprint": "b9b5a3cff3e8",
+      "verdict": false,
+      "feedback": "You identified that a race condition involves parallel execution and that one process can be faster than the other, which is a start. However, a race condition specifically refers to bugs that arise when multiple threads or processes access shared data without proper synchronization, causing the program's outcome to depend on the unpredictable timing or order of those accesses. To improve your answer, mention that the problem is about shared resources and that it can lead to incorrect results, and note common ways to prevent it (e.g., locks, atomic operations, transactions). Keep up the good work—you're on the right track!",
+      "ms": 721
+    },
+    "a41": {
+      "fingerprint": "42400b2fbb3b",
+      "verdict": true,
+      "feedback": "You captured the core idea of CORS: the browser blocks cross‑origin requests unless the server explicitly permits them via headers such as Access‑Control‑Allow‑Origin. Good job! To make the answer more complete, you could mention that CORS is a browser‑enforced security model, that the server can also send other headers (e.g., Access‑Control‑Allow‑Methods, Access‑Control‑Allow‑Headers) and that a preflight OPTIONS request may be performed for “non‑simple” requests. Including these details would show a deeper understanding, but your answer is already correct enough.",
+      "ms": 4865
+    },
+    "a42": {
+      "fingerprint": "9e891d0d413d",
+      "verdict": false,
+      "feedback": "You correctly identified that a hash table stores data as key‑value pairs and that lookups are fast. However, the answer is missing two important points: (1) the role of the hash function in converting a key to an array index, and (2) the typical average‑case time complexity of O(1) (with O(n) in the worst case due to collisions). To make your answer fully correct, you could say something like: “A hash table stores key‑value pairs by applying a hash function to each key to compute an array index. This allows average‑case lookups in constant time O(1), though many collisions can degrade performance to O(n) in the worst case.” Keep up the good work—you're on the right track!",
+      "ms": 805
+    },
+    "a43": {
+      "fingerprint": "4c2f6e26f8d4",
+      "verdict": false,
+      "feedback": "You correctly identified that a closure involves a function defined inside another function, which is a good start. However, a closure also preserves access to the outer function’s variables even after that outer function has finished executing. To make your answer complete, mention that the inner function retains a reference to its lexical environment, allowing it to use those captured variables later. Adding this detail will fully capture the concept of a closure.",
+      "ms": 464
+    },
+    "a44": {
+      "fingerprint": "dceb5a25b28c",
+      "verdict": false,
+      "feedback": "You correctly identified that let and const are related, but the details are off. The key differences are:\n- var is function‑scoped and is hoisted with an initial value of undefined, meaning you can reference it before its declaration (though it will be undefined).\n- let is block‑scoped and is hoisted but not initialized, so accessing it before its declaration throws a ReferenceError (temporal dead zone).\n- const is also block‑scoped and behaves like let regarding hoisting, but it must be initialized at declaration and cannot be reassigned thereafter (the binding is constant, though the value it references may be mutable).\nTo improve your answer, mention the scoping rules (function vs block), the hoisting behavior, and the reassignment restriction for const. Keep up the effort—you’re on the right track!",
+      "ms": 727
+    },
+    "a45": {
+      "fingerprint": "6abf1c521db1",
+      "verdict": false,
+      "feedback": "You correctly noted that an idempotent request does not change data on the server, which captures part of the idea. However, idempotence is about the *effect* of repeating the same request: sending the request multiple times should have the same result as sending it once. It’s not just “no change” – for example, a DELETE request does change data (it removes a resource) but it is still idempotent because doing it repeatedly leaves the server in the same state after the first call. To improve your answer, mention that the key property is the repeatability of the effect, and give examples of idempotent methods (GET, PUT, DELETE) and note that POST is typically non‑idempotent.",
+      "ms": 5677
+    }
+  }
+}
