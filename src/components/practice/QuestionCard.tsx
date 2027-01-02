@@ -1,25 +1,44 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { FlipCard } from '@/components/FlipCard';
+import { useSpeechToText } from '@/hooks/useSpeechToText';
 import { MAX_ANSWER_LENGTH } from '@/lib/inputLimits';
 import type { QAPair } from './types';
 
 interface QuestionCardProps {
   qa: QAPair;
   number: number;
+  isActive: boolean;
   onFeedbackReceived: (userAnswer: string, feedback: string, isCorrectEnough: boolean) => void;
 }
 
 const SIGNED_OUT_MESSAGE = 'You are signed out. Please sign in and try again.';
 
-export function QuestionCard({ qa, number, onFeedbackReceived }: QuestionCardProps) {
+const appendText = (answer: string, text: string) =>
+  [answer.trimEnd(), text.trim()].filter(Boolean).join(' ').slice(0, MAX_ANSWER_LENGTH);
+
+export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: QuestionCardProps) {
   const answerId = useId();
   const [userAnswer, setUserAnswer] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isGettingFeedback, setIsGettingFeedback] = useState(false);
 
+  const speech = useSpeechToText((text) => {
+    setUserAnswer((answer) => appendText(answer, text));
+  });
+
+  // Never keep the microphone on for a card that is out of view
+  const { stop: stopListening } = speech;
+  useEffect(() => {
+    if (!isActive) stopListening();
+  }, [isActive, stopListening]);
+
   const handleFeedback = async () => {
+    // Include the phrase that is still being spoken
+    const finalAnswer = speech.isListening ? appendText(userAnswer, speech.interimText) : userAnswer;
+    setUserAnswer(finalAnswer);
+    speech.abort();
     setIsGettingFeedback(true);
     setError(null);
 
@@ -27,17 +46,21 @@ export function QuestionCard({ qa, number, onFeedbackReceived }: QuestionCardPro
       const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: qa.question, correctAnswer: qa.answer, userAnswer }),
+        body: JSON.stringify({ question: qa.question, correctAnswer: qa.answer, userAnswer: finalAnswer }),
       });
 
       if (response.status === 401) {
         setError(SIGNED_OUT_MESSAGE);
         return;
       }
+      if (response.status === 429) {
+        setError((await response.json()).error);
+        return;
+      }
       if (!response.ok) throw new Error();
 
       const data = await response.json();
-      onFeedbackReceived(userAnswer, data.feedback, data.is_correct_enough);
+      onFeedbackReceived(finalAnswer, data.feedback, data.is_correct_enough);
     } catch {
       setError('Failed to get feedback. Please try again.');
     } finally {
@@ -47,6 +70,7 @@ export function QuestionCard({ qa, number, onFeedbackReceived }: QuestionCardPro
 
   return (
     <FlipCard
+      onFlip={stopListening}
       showBackLabel="Show expected answer"
       showFrontLabel="Back to your answer"
       faceClassName="flex min-h-[26rem] flex-col rounded-xl border border-line bg-card p-5 sm:p-8"
@@ -71,15 +95,46 @@ export function QuestionCard({ qa, number, onFeedbackReceived }: QuestionCardPro
             className="mt-6 w-full flex-1 resize-none rounded-lg border border-line bg-page p-4 leading-relaxed placeholder:text-muted focus:border-muted focus:outline-none disabled:opacity-60"
           />
 
-          <div className="mt-5 flex flex-wrap gap-1">
+          {speech.isSupported && (
+            <p className="mt-2 min-h-5 text-sm text-muted">
+              {speech.error ??
+                (speech.isListening
+                  ? speech.interimText || 'Listening. Speak your answer.'
+                  : 'You can also speak. Your browser may send the audio to its speech service.')}
+            </p>
+          )}
+
+          <div className="mt-4 flex flex-wrap gap-1">
             <button
               type="button"
               onClick={handleFeedback}
-              disabled={isGettingFeedback || !userAnswer.trim()}
+              disabled={isGettingFeedback || !(userAnswer + speech.interimText).trim()}
               className="btn-primary"
             >
               {isGettingFeedback ? 'Reading your answer…' : qa.feedback ? 'Check again' : 'Get feedback'}
             </button>
+            {speech.isSupported && (
+              <button
+                type="button"
+                onClick={speech.isListening ? speech.stop : speech.start}
+                disabled={isGettingFeedback}
+                className={`btn-quiet gap-2 ${speech.isListening ? 'text-ink' : ''}`}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className={`h-5 w-5 ${speech.isListening ? 'animate-pulse text-weak' : ''}`}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                >
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3" />
+                </svg>
+                {speech.isListening ? 'Stop' : 'Speak'}
+              </button>
+            )}
             {flip}
           </div>
 

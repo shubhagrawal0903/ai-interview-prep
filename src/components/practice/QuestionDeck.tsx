@@ -86,6 +86,7 @@ export function QuestionDeck({
               <QuestionCard
                 qa={qa}
                 number={index + 1}
+                isActive={offset === 0}
                 onFeedbackReceived={(...result) => onFeedbackReceived(index, ...result)}
               />
             </div>
