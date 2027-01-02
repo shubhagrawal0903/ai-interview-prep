@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 import { FlipCard } from '@/components/FlipCard';
 import { useSpeechToText } from '@/hooks/useSpeechToText';
+import { parseFeedback, readPartialFeedback, type Feedback } from '@/lib/feedback';
 import { MAX_ANSWER_LENGTH } from '@/lib/inputLimits';
 import type { QAPair } from './types';
 
@@ -23,6 +24,8 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
   const [userAnswer, setUserAnswer] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isGettingFeedback, setIsGettingFeedback] = useState(false);
+  /** What has arrived so far of the feedback that is being written. */
+  const [partial, setPartial] = useState<Partial<Feedback>>({});
 
   const speech = useSpeechToText((text) => {
     setUserAnswer((answer) => appendText(answer, text));
@@ -40,6 +43,7 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
     setUserAnswer(finalAnswer);
     speech.abort();
     setIsGettingFeedback(true);
+    setPartial({});
     setError(null);
 
     try {
@@ -57,16 +61,26 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
         setError((await response.json()).error);
         return;
       }
-      if (!response.ok) throw new Error();
+      if (!response.ok || !response.body) throw new Error();
 
-      const data = await response.json();
-      onFeedbackReceived(finalAnswer, data.feedback, data.is_correct_enough);
+      let json = '';
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+        json += chunk.value;
+        setPartial(readPartialFeedback(json));
+      }
+
+      // Only a complete review is saved and scored
+      const { feedback, is_correct_enough } = parseFeedback(json);
+      onFeedbackReceived(finalAnswer, feedback, is_correct_enough);
     } catch {
       setError('Failed to get feedback. Please try again.');
     } finally {
       setIsGettingFeedback(false);
     }
   };
+
+  const review: Partial<Feedback> = isGettingFeedback ? partial : qa;
 
   return (
     <FlipCard
@@ -138,16 +152,16 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
             {flip}
           </div>
 
-          <div aria-live="polite">
+          <div aria-live="polite" aria-busy={isGettingFeedback}>
             {error && (
               <p className="appear mt-5 text-weak">{error}</p>
             )}
-            {qa.feedback && !isGettingFeedback && !error && (
+            {review.feedback && !error && (
               <div className="appear mt-6 border-t border-line pt-5">
-                <p className={`font-medium ${qa.is_correct_enough ? 'text-good' : 'text-weak'}`}>
-                  {qa.is_correct_enough ? 'Good answer' : 'Not there yet'}
+                <p className={`font-medium ${review.is_correct_enough ? 'text-good' : 'text-weak'}`}>
+                  {review.is_correct_enough ? 'Good answer' : 'Not there yet'}
                 </p>
-                <p className="mt-1.5 max-w-prose leading-relaxed whitespace-pre-wrap">{qa.feedback}</p>
+                <p className="mt-1.5 max-w-prose leading-relaxed whitespace-pre-wrap">{review.feedback}</p>
               </div>
             )}
           </div>

@@ -1,35 +1,36 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { streamJson } from "@/lib/ai";
+import { DAILY_LIMIT_MESSAGE, refundAiQuota, spendAiQuota } from "@/lib/db/aiQuota";
 import { MAX_ANSWER_LENGTH, MAX_QUESTION_LENGTH } from "@/lib/inputLimits";
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY || "");
+// The AI writes the properties in this order, so the verdict arrives first
+const FEEDBACK_SCHEMA = {
+  type: "object",
+  properties: {
+    is_correct_enough: { type: "boolean" },
+    feedback: { type: "string" },
+  },
+  required: ["is_correct_enough", "feedback"],
+  additionalProperties: false,
+};
 
-function sleep(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+const isTextWithin = (value: unknown, max: number) =>
+  typeof value === "string" && value.length <= max;
 
-/** Parses the model's reply, and throws if it is not the JSON we asked for. */
-function parseFeedback(text: string): { feedback: string; is_correct_enough: boolean } {
-  const json = text.trim().replace(/^```(?:json)?\s*/, "").replace(/\s*```$/, "");
-  const { feedback, is_correct_enough } = JSON.parse(json);
-
-  if (typeof feedback !== "string" || !feedback || typeof is_correct_enough !== "boolean") {
-    throw new Error("AI feedback has an unexpected shape");
-  }
-  return { feedback, is_correct_enough };
-}
-
+/**
+ * Streams the review as JSON text while the AI writes it. The browser shows the
+ * text as it arrives, and only accepts the review once the JSON is complete.
+ */
 export async function POST(request: Request) {
   try {
-    // Every call spends Gemini quota, so only signed-in users may make one
+    // Every call spends AI quota, so only signed-in users may make one
     const { userId } = await auth();
     if (!userId) {
       return NextResponse.json({ error: "Please sign in to get feedback." }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { question, correctAnswer, userAnswer } = body;
+    const { question, correctAnswer, userAnswer } = await request.json();
 
     if (!question || !correctAnswer || !userAnswer) {
       return NextResponse.json(
@@ -37,9 +38,6 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-
-    const isTextWithin = (value: unknown, max: number) =>
-      typeof value === "string" && value.length <= max;
     if (
       !isTextWithin(question, MAX_QUESTION_LENGTH) ||
       !isTextWithin(correctAnswer, MAX_ANSWER_LENGTH) ||
@@ -47,8 +45,10 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json({ error: "A field is not text or is too long" }, { status: 400 });
     }
-    
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+
+    if (!(await spendAiQuota(userId, "feedback"))) {
+      return NextResponse.json({ error: DAILY_LIMIT_MESSAGE }, { status: 429 });
+    }
 
     const prompt = `
 You are an expert technical interviewer evaluating answers.
@@ -66,26 +66,39 @@ Rules:
 2. Point out what they got right
 3. Suggest specific improvements
 4. Be encouraging and constructive
+5. The answer may have been dictated, so ignore spelling, punctuation and technical terms that were misheard as similar-sounding words
 
-CRITICAL: Respond ONLY with valid JSON in this exact format (no extra text, no markdown):
-{"is_correct_enough": true, "feedback": "Your detailed feedback here"}
-
-or
-
-{"is_correct_enough": false, "feedback": "Your detailed feedback here"}
+Give the verdict (is_correct_enough) first, then the feedback as plain text without markdown.
     `;
 
-    const MAX_RETRIES = 3;
-    for (let attempt = 1; ; attempt++) {
-      try {
-        const result = await model.generateContent(prompt);
-        return NextResponse.json(parseFeedback(result.response.text()));
-      } catch (error) {
-        const isOverloaded = error instanceof Error && error.message.includes("503");
-        if (!isOverloaded || attempt === MAX_RETRIES) throw error;
-        await sleep(Math.random() * 1000 + 1000);
+    const pieces = await streamJson({ name: "feedback", prompt, schema: FEEDBACK_SCHEMA }).catch(
+      async (error) => {
+        await refundAiQuota(userId, "feedback");
+        throw error;
       }
-    }
+    );
+
+    const encoder = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        try {
+          const { done, value } = await pieces.next();
+          if (done) controller.close();
+          else controller.enqueue(encoder.encode(value));
+        } catch (error) {
+          // The reply is cut off here, so the browser sees incomplete JSON and rejects it
+          console.error("Feedback stream failed:", error);
+          controller.error(error);
+        }
+      },
+      async cancel() {
+        await pieces.return(undefined);
+      },
+    });
+
+    return new Response(body, {
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store, no-transform" },
+    });
   } catch (error) {
     // Never invent a verdict here: it would be saved and counted in the score
     console.error("Error in feedback API:", error);
