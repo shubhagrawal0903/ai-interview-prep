@@ -1,7 +1,7 @@
 import 'server-only';
-import { generateWithGemini, isGeminiUnavailable, streamWithGemini } from './gemini';
-import { generateWithGroq, hasGroqKey } from './groq';
-import type { JsonRequest } from './types';
+import { callToolWithGemini, generateWithGemini, isGeminiUnavailable, streamWithGemini } from './gemini';
+import { callToolWithGroq, generateWithGroq, hasGroqKey } from './groq';
+import type { JsonRequest, ToolCall, ToolRequest } from './types';
 
 const RETRY_DELAY_MS = 1500;
 
@@ -34,6 +34,14 @@ export function generateJson(request: JsonRequest): Promise<string> {
   return withFallback(
     () => generateWithGemini(request),
     () => generateWithGroq(request)
+  );
+}
+
+/** Lets the AI choose one of the tools, and returns its choice without running it. */
+export function callTool(request: ToolRequest): Promise<ToolCall> {
+  return withFallback(
+    () => callToolWithGemini(request),
+    () => callToolWithGroq(request)
   );
 }
 
