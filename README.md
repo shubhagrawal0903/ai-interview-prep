@@ -10,6 +10,7 @@ Practice technical interviews on any topic. The app generates questions with Goo
 
 - **Questions on any topic:** enter a topic such as React or SQL and get 10 interview questions, with more on request.
 - **Feedback on your answers:** Gemini marks each answer as correct enough or not, and explains what to improve.
+- **Spoken answers:** dictate with the microphone in browsers that support the Web Speech API.
 - **Expected answers:** reveal the model answer for any question when you want to compare.
 - **Dashboard:** see your past sessions, average score, answers and feedback.
 - **Private accounts:** sign in with Clerk. You only ever see your own sessions.
@@ -23,7 +24,7 @@ Practice technical interviews on any topic. The app generates questions with Goo
 | --- | --- |
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS 4 |
-| AI | Google Gemini (`gemini-2.5-flash`) |
+| AI | Google Gemini (`gemini-3.5-flash-lite`), with Groq (`openai/gpt-oss-120b`) as automatic fallback. Both reply in JSON that follows a schema |
 | Authentication | Clerk |
 | Database | Supabase (PostgreSQL) |
 | 3D | Three.js, postprocessing, CSS transforms |
@@ -31,16 +32,16 @@ Practice technical interviews on any topic. The app generates questions with Goo
 
 ## How it works
 
-1. You sign in and enter a topic. `POST /api/generate` asks Gemini for questions and answers.
-2. You write an answer. `POST /api/feedback` asks Gemini to review it against the expected answer.
+1. You sign in and enter a topic. `POST /api/generate` returns a saved question set you have not practiced yet, or asks the AI for a new one and saves it for everyone who picks that topic.
+2. You write an answer. `POST /api/feedback` streams the AI's review while it is being written. Only a complete, valid review is saved and scored.
 3. After each review, `POST /api/sessions` saves the whole practice run as one session.
 4. The dashboard loads your sessions from `GET /api/sessions`. The score is the share of attempted questions you got right.
 
-Every API route requires a signed-in user. The browser never talks to Supabase: only the server does, with a secret key, and it filters every query by the Clerk user ID. Row Level Security is on with no policies, so the public Supabase key cannot read or write sessions.
+Every API route requires a signed-in user, and each user has a daily limit for AI requests. The browser never talks to Supabase: only the server does, with a secret key, and it filters every query by the Clerk user ID. Row Level Security is on with no policies, so the public Supabase key cannot read or write sessions.
 
 ## Run it locally
 
-You need Node.js 22 or later, and free accounts for [Clerk](https://clerk.com), [Supabase](https://supabase.com) and [Google AI Studio](https://aistudio.google.com).
+You need Node.js 22 or later, and free accounts for [Clerk](https://clerk.com), [Supabase](https://supabase.com), [Google AI Studio](https://aistudio.google.com) and [Groq](https://console.groq.com).
 
 1. Clone the repository and install the packages:
 
@@ -50,12 +51,13 @@ You need Node.js 22 or later, and free accounts for [Clerk](https://clerk.com), 
    npm install
    ```
 
-2. Create a Supabase project and run [`supabase-schema.sql`](supabase-schema.sql) in its SQL Editor.
+2. Create a Supabase project and run [`supabase-schema.sql`](supabase-schema.sql), then [`supabase-ai.sql`](supabase-ai.sql), in its SQL Editor.
 
 3. Create a `.env.local` file in the project root:
 
    ```env
    GOOGLE_API_KEY=
+   GROQ_API_KEY=
    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
    CLERK_SECRET_KEY=
    NEXT_PUBLIC_SUPABASE_URL=
@@ -65,6 +67,7 @@ You need Node.js 22 or later, and free accounts for [Clerk](https://clerk.com), 
    | Variable | Where to find it |
    | --- | --- |
    | `GOOGLE_API_KEY` | Google AI Studio, API keys |
+   | `GROQ_API_KEY` | Groq console, API keys (`gsk_...`). Optional: without it there is no fallback |
    | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk dashboard, API keys |
    | `CLERK_SECRET_KEY` | Clerk dashboard, API keys |
    | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project settings. Use `https://<project>.supabase.co` without `/rest/v1/` |
@@ -98,12 +101,14 @@ src/
     api/                generate, feedback and sessions routes
   components/           Header, cards and dashboard
   lib/
-    db/                 Saves and loads sessions
+    db/                 Sessions, question cache and daily limits
+    ai/                 Gemini and Groq requests with fallback
     supabaseClient.ts   Server-only Supabase client
   proxy.ts              Login protection for pages
-supabase-schema.sql     Database table and permissions
+supabase-schema.sql     Sessions table and permissions
+supabase-ai.sql         Question cache and daily limits
 ```
 
 ## Deploy
 
-Import the repository in Vercel and add the same five environment variables for Production. Every push to `main` deploys. After you change a variable, redeploy for it to take effect.
+Import the repository in Vercel and add the same environment variables for Production. Every push to `main` deploys. After you change a variable, redeploy for it to take effect.
