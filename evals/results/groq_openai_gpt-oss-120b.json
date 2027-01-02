@@ -2,28 +2,28 @@
   "model": "groq:openai/gpt-oss-120b",
   "answers": {
     "a01": {
-      "fingerprint": "5d0c9c875777",
+      "fingerprint": "58349a89390b",
       "verdict": true,
-      "feedback": "You captured the essential points: a REST API exposes resources via URLs, uses standard HTTP verbs (GET, POST, PUT, DELETE), and is stateless (the server doesn’t retain client‑specific state between requests). To strengthen your answer, you could briefly mention the architectural constraints that define REST (client‑server separation, uniform interface, cacheability, layered system, and optional code‑on‑demand). Including the idea that resources are typically represented in formats like JSON or XML would also add depth. Great job summarizing the core concepts!",
-      "ms": 1161
+      "feedback": "You captured the essential ideas: a REST API maps each resource to a URL, uses standard HTTP verbs (GET, POST, PUT, DELETE), and is stateless (the server doesn’t retain request‑specific state). To strengthen your answer, you could mention that REST is an architectural style that emphasizes a uniform interface and that resources are represented in formats such as JSON or XML. Great job overall!",
+      "ms": 725
     },
     "a02": {
-      "fingerprint": "190927080538",
+      "fingerprint": "8191de0c835b",
       "verdict": true,
-      "feedback": "You captured the core idea of the virtual DOM: React maintains a lightweight in‑memory copy of the DOM, creates a new version when state changes, diffs it against the previous version, and then patches only the changed parts to the real DOM. This is exactly the key concept. To strengthen your answer, you could mention that this process is called “reconciliation” and that it improves performance by minimizing direct DOM manipulations. Also, noting that the virtual DOM is a JavaScript object representation of the UI helps clarify its nature. Great job overall!",
-      "ms": 653
+      "feedback": "You correctly identified that React maintains a lightweight copy of the DOM in memory, creates a new version when state changes, diffs the two, and updates only the changed parts in the real DOM. This captures the essential idea of the virtual DOM. To strengthen your answer, you could mention that this in‑memory structure is called the “virtual DOM,” that the diffing process is called reconciliation, and that it improves performance by minimizing direct DOM manipulations.",
+      "ms": 733
     },
     "a03": {
-      "fingerprint": "057f9fde10f4",
+      "fingerprint": "5badfb4eef3c",
       "verdict": true,
-      "feedback": "You correctly captured the core distinction: authentication is about confirming a user's identity (e.g., logging in) and authorization is about checking what that identity is permitted to do (e.g., accessing an admin page). To make the answer even stronger, you could mention that authentication typically happens first and that authorization relies on the authenticated identity to enforce permissions or roles. Great job!",
-      "ms": 597
+      "feedback": "You captured the core distinction very well: authentication is about verifying identity (e.g., logging in) and authorization is about checking what actions or resources the authenticated user is permitted to access (e.g., admin page). To strengthen your answer, you could mention that authentication typically happens first and that authorization decisions are based on roles or permissions assigned to the user. Great job!",
+      "ms": 709
     },
     "a04": {
-      "fingerprint": "d9481e6fce33",
+      "fingerprint": "a9de0859fd65",
       "verdict": true,
-      "feedback": "You correctly captured the core idea: a transaction ensures that all the statements inside it either complete successfully together or are all rolled back, just like a money transfer where both debit and credit must happen. To make the answer even stronger, you could mention the ACID properties (Atomicity, Consistency, Isolation, Durability) and note that transactions help keep the database in a consistent state even in the presence of failures or concurrent access. Great job!",
-      "ms": 615
+      "feedback": "You captured the core idea: a transaction ensures that all the operations either all succeed or are all rolled back, keeping the data consistent (e.g., the debit and credit in a money transfer). To strengthen your answer, you could mention the ACID properties (Atomicity, Consistency, Isolation, Durability) and note that transactions group multiple operations into a single logical unit.",
+      "ms": 654
     },
     "a05": {
       "fingerprint": "f59e29dc70ed",
@@ -50,10 +50,10 @@
       "ms": 501
     },
     "a09": {
-      "fingerprint": "923ca6644ced",
+      "fingerprint": "a2fe482fc091",
       "verdict": true,
-      "feedback": "You captured the core ideas: an index is a separate structure that lets the DB jump directly to the needed rows (like a book’s index), it speeds up reads, and it adds overhead for inserts/updates and consumes extra storage. To make the answer even stronger, you could mention that indexes also affect update and delete performance, and that the storage cost is proportional to the indexed columns and can be significant for large tables. Mentioning that indexes are maintained automatically by the DB and that they are typically implemented as B‑trees (or other structures) would also add depth. Great job!",
-      "ms": 4649
+      "feedback": "You captured the essential ideas: an index is a separate structure that lets the database locate rows quickly (like a book’s index), it improves read performance, and it incurs costs in storage space and slower writes because the index must be maintained. To strengthen your answer, you could mention that the extra storage is a separate data structure and that every insert, update, or delete requires updating the index, which is why writes are slower. Great job covering the core concepts!",
+      "ms": 745
     },
     "a10": {
       "fingerprint": "4124dce2e2d4",
@@ -62,10 +62,10 @@
       "ms": 640
     },
     "a11": {
-      "fingerprint": "f4a98e3934a9",
+      "fingerprint": "3afadcc9cd88",
       "verdict": true,
-      "feedback": "You correctly identified the core idea of idempotence: sending the same request multiple times yields the same server state as sending it once. You also noted that PUT is idempotent and that POST can create duplicates, which aligns with the typical behavior of POST. To improve your answer, you could mention that GET and DELETE are also idempotent, and clarify that POST is generally not idempotent because it may cause side effects each time it’s invoked. Adding a brief definition (e.g., “an operation whose effect does not change after the first successful execution”) would make the response more complete. Great job capturing the main concept!",
-      "ms": 703
+      "feedback": "You correctly captured the core idea of idempotence: sending the same request multiple times has the same effect as sending it once. You also noted that PUT is idempotent while POST can lead to duplicate creations, which aligns with the typical classification. To strengthen your answer, you could mention that GET and DELETE are also idempotent, and explicitly state that POST is generally not idempotent. Great work!",
+      "ms": 577
     },
     "a12": {
       "fingerprint": "46ce435b5781",
@@ -74,16 +74,16 @@
       "ms": 642
     },
     "a13": {
-      "fingerprint": "d3d7923a903a",
+      "fingerprint": "e75fcce141a4",
       "verdict": true,
-      "feedback": "You correctly identified that var is function‑scoped while let and const are block‑scoped, and that a const variable cannot be reassigned. To make the answer more complete, you could mention that var is hoisted and initialized with undefined, whereas let and const are also hoisted but remain in a temporal dead zone until their declaration. Additionally, note that const only prevents rebinding of the variable name; objects assigned to a const can still have mutable properties. Including these nuances would give a fuller picture.",
-      "ms": 5390
+      "feedback": "You correctly identified the core differences: `var` is function‑scoped, while `let` and `const` are block‑scoped, and a `const` variable cannot be reassigned. To make your answer more complete, you could mention that `var` declarations are hoisted and initialized with `undefined`, whereas `let` and `const` are also hoisted but remain uninitialised until their declaration (the temporal dead zone). Also note that `let` can be reassigned, unlike `const`. Great job covering the main points!",
+      "ms": 847
     },
     "a14": {
-      "fingerprint": "227660223cfb",
+      "fingerprint": "dd29bc312152",
       "verdict": true,
-      "feedback": "You correctly identified that a race condition occurs when multiple threads access and modify the same data simultaneously, and that the outcome depends on which thread finishes first. You also mentioned using a lock to prevent it, which is a common solution. To make the answer more complete, you could mention that race conditions are a type of concurrency bug that arise from the timing or ordering of operations on shared resources, and note other mitigation techniques such as atomic operations or transactional mechanisms. Great job capturing the core idea!",
-      "ms": 659
+      "feedback": "You correctly identified that a race condition occurs when multiple threads access and modify the same data simultaneously, causing the final result to depend on which thread finishes first. Mentioning the use of a lock to prevent it shows you understand one common mitigation technique. To make your answer even stronger, you could also note that race conditions can be avoided with other mechanisms such as atomic operations or database transactions, and emphasize that the problem arises from nondeterministic timing of concurrent operations.",
+      "ms": 4128
     },
     "a15": {
       "fingerprint": "ebd5760e8195",
@@ -98,10 +98,10 @@
       "ms": 713
     },
     "a17": {
-      "fingerprint": "e308534a215b",
+      "fingerprint": "d2f84ee1231d",
       "verdict": true,
-      "feedback": "You captured the essential idea: an inner function retains access to the variables from its outer scope even after that outer function has finished executing. This is exactly what a closure does in JavaScript. To make the answer even stronger, you could mention that the closure preserves the lexical environment, allowing the inner function to read (and sometimes modify) those variables later, and that this behavior is a result of JavaScript’s function scoping and first‑class functions. Great job!",
-      "ms": 4522
+      "feedback": "You captured the essential idea of a closure: an inner function retaining access to the variables of its outer (enclosing) function even after that outer function has completed. That’s exactly what a closure does in JavaScript. To make your answer even stronger, you could mention that the closure preserves the lexical environment and that the inner function can be returned or used later, allowing it to access those captured variables. Great job!",
+      "ms": 706
     },
     "a18": {
       "fingerprint": "cde41f60107e",
@@ -110,10 +110,10 @@
       "ms": 764
     },
     "a19": {
-      "fingerprint": "acb81a182036",
-      "verdict": true,
-      "feedback": "You captured the essential idea: a transaction groups multiple operations so they either all succeed or all fail, preserving data consistency through ACID properties. This shows a solid understanding of why transactions are used. To make the answer even stronger, you could briefly mention the four ACID components (Atomicity, Consistency, Isolation, Durability) and give a simple example, such as transferring money between accounts, to illustrate the concept in practice. Great work!",
-      "ms": 651
+      "fingerprint": "35bfc70ba369",
+      "verdict": false,
+      "feedback": "Your response does not address the question about the purpose of database transactions. The correct answer should explain that a transaction groups multiple operations so they either all succeed or all fail, ensuring atomicity, consistency, isolation, and durability (ACID properties) and keeping the database consistent. Please provide an answer that covers these key concepts.",
+      "ms": 658
     },
     "a20": {
       "fingerprint": "742416e8b3ee",
@@ -188,16 +188,16 @@
       "ms": 779
     },
     "a32": {
-      "fingerprint": "04642a366d7e",
+      "fingerprint": "058843cc2462",
       "verdict": true,
-      "feedback": "You captured the essential idea: the effect runs again only when a value in the dependency array changes, and an empty array means it runs just once after the component mounts. To make the answer more complete, you could mention that omitting the array causes the effect to run after every render, and that the dependencies should include all values used inside the effect to avoid stale closures. Adding a brief note about how React compares dependencies (using shallow comparison) would also strengthen your explanation. Great job covering the core concept!",
-      "ms": 656
+      "feedback": "You captured the essential idea: the effect runs again only when a value in the dependency array changes, and an empty array means it runs just once after the component mounts. To make your answer more complete, you could mention that omitting the array causes the effect to run after every render, and that the array can contain multiple dependencies to control when the effect re-executes. Keep up the good work!",
+      "ms": 660
     },
     "a33": {
-      "fingerprint": "803349d6048e",
+      "fingerprint": "eca340c01507",
       "verdict": true,
-      "feedback": "You correctly identified that a hash table stores key‑value pairs by applying a hash function to the key to determine the storage position, and you noted that the average lookup time is O(1). You also mentioned the degradation to O(n) when many keys collide, which is the essential worst‑case behavior. To make the answer even stronger, you could explicitly say that the hash function maps keys to array indices and that the average O(1) performance assumes a good hash function and low load factor. Overall, great job capturing the core concepts!",
-      "ms": 4394
+      "feedback": "You correctly explained that a hash table uses a hash function to map keys to positions and that the average lookup time is O(1). You also mentioned the worst‑case O(n) when many keys collide, which covers the essential points. To improve, you could explicitly note that the structure stores key‑value pairs and that the average case assumes a good hash function with few collisions. Overall, good job capturing the main concepts!",
+      "ms": 487
     },
     "a34": {
       "fingerprint": "68864e7b17ac",
@@ -212,22 +212,22 @@
       "ms": 705
     },
     "a36": {
-      "fingerprint": "8a13a6e1dc66",
+      "fingerprint": "8c48298214f7",
       "verdict": true,
-      "feedback": "You correctly identified that Node.js runs on a single thread and that I/O operations are delegated to the system, with callbacks placed in a queue and executed by the event loop when the call stack is empty. This captures the core idea of the event loop. To strengthen your answer, you could mention that the event loop continuously checks multiple phases (timers, I/O callbacks, idle, etc.) and processes callbacks from different queues, enabling non‑blocking asynchronous behavior. Adding a brief note that the loop runs indefinitely until there are no more callbacks would also round out the explanation.",
-      "ms": 695
+      "feedback": "You captured the essential idea of the Node.js event loop. You correctly noted that Node runs on a single thread, delegates I/O work to the system, and places the callback in a queue to be processed when the call stack is empty. To improve, you could mention that the event loop continuously checks these queues and executes callbacks, enabling non‑blocking, asynchronous behavior for many I/O operations.",
+      "ms": 4806
     },
     "a37": {
-      "fingerprint": "c644cd49fa85",
+      "fingerprint": "88390a0b2f6d",
       "verdict": true,
-      "feedback": "You correctly identified that a process is an independent program with its own memory space, and that threads are smaller execution units that live inside a process and share that memory. To make the answer even stronger, you could mention that because threads share memory they are lighter weight and faster to create than processes, but this also means you must use synchronization mechanisms (like locks) to avoid race conditions. Adding a brief note about the separate address spaces of processes versus the shared address space of threads would complete the picture.",
-      "ms": 5699
+      "feedback": "You captured the essential distinction: a process has its own memory space, while threads are smaller units that share that memory. That’s exactly what the question was looking for. To make your answer even stronger, you could mention that threads are lighter-weight and that sharing memory requires synchronization to avoid race conditions. Great job!",
+      "ms": 551
     },
     "a38": {
-      "fingerprint": "8a579408a256",
+      "fingerprint": "0e7056652171",
       "verdict": true,
-      "feedback": "You correctly identified that an INNER JOIN returns only the rows where both tables have matching values, and that a LEFT JOIN returns all rows from the left table, inserting NULLs for columns from the right table when there’s no match. This captures the essential difference. To make your answer even stronger, you could mention that a LEFT JOIN preserves the order of rows from the left table and that the opposite side (RIGHT JOIN) behaves similarly for the right table. Also, note that the NULLs appear only in the columns coming from the right table. Great job covering the core concept!",
-      "ms": 653
+      "feedback": "You captured the essential difference perfectly: an INNER JOIN returns only rows where there is a matching row in both tables, while a LEFT JOIN returns all rows from the left table and fills in NULLs for columns from the right table when there is no match. Good concise answer!",
+      "ms": 570
     },
     "a39": {
       "fingerprint": "4b192f842ee7",
@@ -242,10 +242,10 @@
       "ms": 721
     },
     "a41": {
-      "fingerprint": "42400b2fbb3b",
+      "fingerprint": "ccfe6891bdf7",
       "verdict": true,
-      "feedback": "You captured the core idea of CORS: the browser blocks cross‑origin requests unless the server explicitly permits them via headers such as Access‑Control‑Allow‑Origin. Good job! To make the answer more complete, you could mention that CORS is a browser‑enforced security model, that the server can also send other headers (e.g., Access‑Control‑Allow‑Methods, Access‑Control‑Allow‑Headers) and that a preflight OPTIONS request may be performed for “non‑simple” requests. Including these details would show a deeper understanding, but your answer is already correct enough.",
-      "ms": 4865
+      "feedback": "You captured the essential idea of CORS: the browser blocks cross‑origin requests unless the server explicitly permits them via a response header (e.g., Access‑Control‑Allow‑Origin). Your wording was a bit off (“Cores” instead of “CORS”) and you could mention that it’s a security mechanism that lets the server specify which origins are allowed, but overall you explained the concept correctly. Good job!",
+      "ms": 745
     },
     "a42": {
       "fingerprint": "9e891d0d413d",
@@ -270,6 +270,42 @@
       "verdict": false,
       "feedback": "You correctly noted that an idempotent request does not change data on the server, which captures part of the idea. However, idempotence is about the *effect* of repeating the same request: sending the request multiple times should have the same result as sending it once. It’s not just “no change” – for example, a DELETE request does change data (it removes a resource) but it is still idempotent because doing it repeatedly leaves the server in the same state after the first call. To improve your answer, mention that the key property is the repeatability of the effect, and give examples of idempotent methods (GET, PUT, DELETE) and note that POST is typically non‑idempotent.",
       "ms": 5677
+    },
+    "a46": {
+      "fingerprint": "43b7f2d7c86f",
+      "verdict": false,
+      "feedback": "Your response didn't address the question about the virtual DOM. The virtual DOM is an in‑memory representation of the UI that React uses to diff the new UI tree against the previous one and then efficiently update only the changed parts of the real DOM. In future answers, try to explain that concept and mention the diffing process and selective updates.",
+      "ms": 641
+    },
+    "a47": {
+      "fingerprint": "715d5b071ce3",
+      "verdict": false,
+      "feedback": "Your answer does not address the question about the difference between a process and a thread. The correct explanation should mention that a process has its own separate memory space, while threads share the memory of their parent process, making threads lighter weight but requiring synchronization. Try to include these key points in your response.",
+      "ms": 613
+    },
+    "a48": {
+      "fingerprint": "a32fa226229b",
+      "verdict": false,
+      "feedback": "You misunderstood the core idea of a hash table. It is not a sorted array; it stores key‑value pairs and uses a hash function to map each key to an index in an underlying array. This allows average‑case lookups in O(1) time, though in the worst case (many collisions) it can degrade to O(n). To improve your answer, describe the hashing process, mention key‑value storage, and note the typical average lookup complexity. Keep up the effort—you’re on the right track by trying to explain how the structure works.",
+      "ms": 3960
+    },
+    "a49": {
+      "fingerprint": "ede249576a68",
+      "verdict": false,
+      "feedback": "Your response does not explain what a REST API is. The correct answer should describe that a REST API is an architectural style for building web services that expose resources via URLs and use standard HTTP methods (GET, POST, PUT, DELETE) with each request being stateless. Try to summarize those key points in your own words.",
+      "ms": 402
+    },
+    "a50": {
+      "fingerprint": "3d3ffae7d30a",
+      "verdict": false,
+      "feedback": "You didn't address the question about idempotence at all. The concept is that making the same HTTP request multiple times should have the same effect as making it once—no additional side‑effects. GET, PUT and DELETE are defined as idempotent, while POST is typically not. Try to explain this idea in your own words rather than saying you don't know the answer.",
+      "ms": 638
+    },
+    "a51": {
+      "fingerprint": "08db88aae96f",
+      "verdict": true,
+      "feedback": "You correctly described the core idea: Node.js runs on a single thread, and when the call stack is empty the event loop pulls pending callbacks from the queue and executes them, allowing I/O to be non‑blocking. This captures the essential definition. To make the answer even stronger, you could mention that the event loop continuously checks multiple queues (timers, I/O, next‑tick, etc.) and that it enables asynchronous operations to be processed without blocking the main thread.",
+      "ms": 649
     }
   }
 }
