@@ -34,6 +34,7 @@ export default function PracticePage({ searchParams }: PracticePageProps) {
   // Refs hold the latest values for handlers that finish after a slow request
   const sessionIdRef = React.useRef("");
   const qaPairsRef = React.useRef<QAPair[]>([]);
+  const shownSetIdsRef = React.useRef<string[]>([]);
   const saveQueueRef = React.useRef<Promise<void>>(Promise.resolve());
 
   const updateQaPairs = (next: QAPair[]) => {
@@ -94,6 +95,7 @@ export default function PracticePage({ searchParams }: PracticePageProps) {
     sessionIdRef.current = id;
     setSessionId(id);
     updateQaPairs([]);
+    shownSetIdsRef.current = [];
     setActiveIndex(0);
     setError(null);
     setSaveError(null);
@@ -125,10 +127,15 @@ export default function PracticePage({ searchParams }: PracticePageProps) {
         setError(SIGNED_OUT_MESSAGE);
         return;
       }
+      if (response.status === 429) {
+        setError((await response.json()).error);
+        return;
+      }
       if (!response.ok) throw new Error();
 
-      const data = await response.json();
-      updateQaPairs(data);
+      const { setId, questions } = await response.json();
+      if (setId) shownSetIdsRef.current = [setId];
+      updateQaPairs(questions);
     } catch {
       setError("The questions could not be generated. Wait 10 to 15 seconds and try again.");
     } finally {
@@ -144,20 +151,25 @@ export default function PracticePage({ searchParams }: PracticePageProps) {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: currentTopic }),
+        body: JSON.stringify({ topic: currentTopic, shownSetIds: shownSetIdsRef.current }),
       });
 
       if (response.status === 401) {
         setError(SIGNED_OUT_MESSAGE);
         return;
       }
+      if (response.status === 429) {
+        setError((await response.json()).error);
+        return;
+      }
       if (!response.ok) throw new Error();
 
-      const data = await response.json();
+      const { setId, questions } = await response.json();
       // The user may have started another topic while this was loading
       if (sessionIdRef.current !== sessionId) return;
       const firstNewIndex = qaPairsRef.current.length;
-      updateQaPairs([...qaPairsRef.current, ...data]);
+      if (setId) shownSetIdsRef.current = [...shownSetIdsRef.current, setId];
+      updateQaPairs([...qaPairsRef.current, ...questions]);
       setActiveIndex(firstNewIndex);
     } catch {
       setError("More questions could not be loaded. Wait 10 to 15 seconds and try again.");

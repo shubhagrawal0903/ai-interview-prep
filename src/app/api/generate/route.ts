@@ -1,122 +1,120 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
-import { getDemoQuestions } from "@/lib/demoQuestions";
+import { generateJson } from "@/lib/ai";
+import { DAILY_LIMIT_MESSAGE, refundAiQuota, spendAiQuota } from "@/lib/db/aiQuota";
+import {
+  getPracticedQuestions,
+  getQuestionSets,
+  saveQuestionSet,
+  type Question,
+  type QuestionSet,
+} from "@/lib/db/questionCache";
 import { MAX_TOPIC_LENGTH } from "@/lib/inputLimits";
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY || "");
-// Disable demo mode - always use real API
-const USE_DEMO_MODE = false;
+/** Enough to avoid repeats without making the prompt long. */
+const MAX_QUESTIONS_TO_AVOID = 60;
 
-function cleanGeminiResponse(text: string): string {
-  const cleaned = text
-    .replace(/^```json\n?/, "")
-    .replace(/```$/, "");
-  return cleaned.trim();
+const QUESTIONS_SCHEMA = {
+  type: "object",
+  properties: {
+    questions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          question: { type: "string" },
+          answer: { type: "string" },
+        },
+        required: ["question", "answer"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["questions"],
+  additionalProperties: false,
+};
+
+async function generateQuestions(topic: string, avoid: string[]): Promise<Question[]> {
+  const prompt = `
+You are an expert ${topic} interviewer.
+Generate 10 technical interview questions related to ${topic}.
+For each question, provide a concise, accurate answer. Use plain text without markdown.
+${avoid.length > 0 ? `Do not repeat or rephrase any of these questions:\n${avoid.map((q) => `- ${q}`).join("\n")}` : ""}
+  `;
+
+  const reply = await generateJson({ name: "questions", prompt, schema: QUESTIONS_SCHEMA });
+  const { questions }: { questions: Question[] } = JSON.parse(reply);
+  if (!Array.isArray(questions) || questions.length === 0 || !questions.every((q) => q.question && q.answer)) {
+    throw new Error("AI questions have an unexpected shape");
+  }
+  return questions;
 }
 
-function sleep(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+/** Saved sets for the topic, and the first one that is new to this user. */
+async function readCache(userId: string, topic: string, shownSetIds: string[]) {
+  const [sets, practiced] = await Promise.all([
+    getQuestionSets(topic),
+    getPracticedQuestions(userId, topic),
+  ]);
+  const unseen = sets.find(
+    (set) => !shownSetIds.includes(set.id) && !set.questions.some((q) => practiced.has(q.question))
+  );
+  return { sets, unseen };
 }
 
 export async function POST(request: Request) {
-  let topic = 'javascript'; // default fallback topic
-  
   try {
-    // Every call spends Gemini quota, so only signed-in users may make one
     const { userId } = await auth();
     if (!userId) {
       return NextResponse.json({ error: "Please sign in to generate questions." }, { status: 401 });
     }
 
-    const body = await request.json();
-    topic = body.topic || topic;
+    // shownSetIds: sets already on screen, so "Load more" brings different ones
+    const { topic, shownSetIds = [] } = await request.json();
 
-    if (typeof topic !== "string" || topic.length > MAX_TOPIC_LENGTH) {
+    if (typeof topic !== "string" || !topic.trim() || topic.length > MAX_TOPIC_LENGTH) {
       return NextResponse.json(
         { error: `Topic must be text of at most ${MAX_TOPIC_LENGTH} characters` },
         { status: 400 }
       );
     }
-    
-    // Use demo mode if enabled or API key is missing
-    if (USE_DEMO_MODE || !process.env.GOOGLE_API_KEY) {
-      console.log('Using demo mode for topic:', topic);
-      const demoData = getDemoQuestions(topic);
-      return NextResponse.json(demoData, { status: 200 });
+    if (!Array.isArray(shownSetIds)) {
+      return NextResponse.json({ error: "shownSetIds must be a list" }, { status: 400 });
     }
-    
-    console.log('Generating questions for topic:', topic);
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-
-    const prompt = `
-      You are an expert ${topic} interviewer.
-      Generate 10 technical interview questions related to ${topic}.
-      For each question, provide a concise, accurate answer.
-      IMPORTANT: Return the response *only* as a valid JSON array of objects.
-      Do NOT include any other text, explanation, or markdown formatting (like \`\`\`json).
-      Example format: [{"question": "...", "answer": "..."}]
-    `;
-
-    const MAX_RETRIES = 3;
-    let aiResponseText: string | null = null;
-    let lastError: any = null;
-
-    for (let i = 0; i < MAX_RETRIES; i++) {
-      try {
-        console.log(`Attempt ${i + 1}/${MAX_RETRIES} to generate questions for topic: ${topic}`);
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        aiResponseText = response.text();
-        
-        if (aiResponseText) {
-          console.log(`Successfully received AI response on attempt ${i + 1}`);
-          lastError = null;
-          break;
-        }
-      } catch (error: any) {
-        console.error(`Attempt ${i + 1} failed:`, error.message);
-        lastError = error;
-        if (error.message && error.message.includes("503") && i < MAX_RETRIES - 1) {
-          const delay = Math.random() * 1000 + 1000;
-          console.log(`Retrying after ${Math.round(delay)}ms delay...`);
-          await sleep(delay);
-        } else {
-          throw error;
-        }
+    // The cache only saves time and quota, so carry on without it if it fails
+    let sets: QuestionSet[] = [];
+    try {
+      const cached = await readCache(userId, topic, shownSetIds);
+      if (cached.unseen) {
+        return NextResponse.json({ setId: cached.unseen.id, questions: cached.unseen.questions });
       }
+      sets = cached.sets;
+    } catch (error) {
+      console.error("Could not read the question cache:", error);
     }
 
-    if (aiResponseText) {
-      console.log('Raw AI response (first 200 chars):', aiResponseText.substring(0, 200));
-      const cleanedText = cleanGeminiResponse(aiResponseText);
-      console.log('Cleaned text (first 200 chars):', cleanedText.substring(0, 200));
-      
-      try {
-        const jsonData = JSON.parse(cleanedText);
-        console.log('Successfully parsed JSON, question count:', jsonData.length);
-        return NextResponse.json(jsonData, { status: 200 });
-      } catch (parseError: any) {
-        console.error('Failed to parse AI response as JSON:', parseError);
-        console.error('Parse error details:', {
-          message: parseError.message,
-          cleanedText: cleanedText.substring(0, 500)
-        });
-        throw parseError;
-      }
-    } else {
-      throw lastError || new Error("AI (Gemini) did not return content after all retries.");
+    // Saved sets are free; only a new one counts towards the daily limit
+    if (!(await spendAiQuota(userId, "generate"))) {
+      return NextResponse.json({ error: DAILY_LIMIT_MESSAGE }, { status: 429 });
     }
 
-  } catch (error: any) {
-    console.error('Error in generate API:', error);
-    console.error('Error details:', {
-      message: error.message,
-      status: error.status,
-      name: error.name
+    // Other users will get this set too, so the prompt holds no text from this request but the topic
+    const avoid = sets.flatMap((set) => set.questions.map((q) => q.question)).slice(-MAX_QUESTIONS_TO_AVOID);
+    const questions = await generateQuestions(topic, avoid).catch(async (error) => {
+      await refundAiQuota(userId, "generate");
+      throw error;
     });
-    
+
+    let setId: string | null = null;
+    try {
+      setId = await saveQuestionSet(topic, questions);
+    } catch (error) {
+      console.error("Could not save the question set:", error);
+    }
+    return NextResponse.json({ setId, questions });
+  } catch (error) {
+    console.error("Error in generate API:", error);
     return NextResponse.json(
       { error: "Failed to generate questions. Please try again." },
       { status: 500 }
