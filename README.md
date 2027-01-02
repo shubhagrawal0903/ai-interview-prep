@@ -10,6 +10,7 @@ Practice technical interviews on any topic. The app generates questions with Goo
 
 - **Questions on any topic:** enter a topic such as React or SQL and get 10 interview questions, with more on request.
 - **Feedback on your answers:** Gemini marks each answer as correct enough or not, and explains what to improve.
+- **Mock interviews:** paste a job description and talk to an AI interviewer that reads its questions aloud, follows up on your answers and writes a report.
 - **Spoken answers:** dictate with the microphone in browsers that support the Web Speech API.
 - **Expected answers:** reveal the model answer for any question when you want to compare.
 - **Dashboard:** see your past sessions, average score, answers and feedback.
@@ -25,6 +26,7 @@ Practice technical interviews on any topic. The app generates questions with Goo
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS 4 |
 | AI | Google Gemini (`gemini-3.5-flash-lite`), with Groq (`openai/gpt-oss-120b`) as automatic fallback. Both reply in JSON that follows a schema |
+| AI agent | LangGraph.js with function calling |
 | Authentication | Clerk |
 | Database | Supabase (PostgreSQL) |
 | 3D | Three.js, postprocessing, CSS transforms |
@@ -36,6 +38,25 @@ Practice technical interviews on any topic. The app generates questions with Goo
 2. You write an answer. `POST /api/feedback` streams the AI's review while it is being written. Only a complete, valid review is saved and scored.
 3. After each review, `POST /api/sessions` saves the whole practice run as one session.
 4. The dashboard loads your sessions from `GET /api/sessions`. The score is the share of attempted questions you got right.
+
+### The interview agent
+
+[`src/lib/interview/agent.ts`](src/lib/interview/agent.ts) is a LangGraph graph. Each answer starts one run:
+
+```mermaid
+flowchart LR
+  start([Start]) -->|new interview| plan
+  start -->|new answer| decide
+  start -->|ended by the user| write_report
+  plan --> question([Wait for an answer])
+  decide -->|ask_follow_up, ask_next_topic| question
+  decide -->|finish_interview| write_report
+  write_report --> done([Report])
+```
+
+In `decide`, the AI rates the answer and calls one of the three tools. Code sets the limits: at most eight questions and two follow-ups per topic, and tools that would break a limit are not offered. The score is calculated from the ratings, not written by the AI. The state is saved in Supabase after each run, so an interview can be continued later.
+
+### Access
 
 Every API route requires a signed-in user, and each user has a daily limit for AI requests. The browser never talks to Supabase: only the server does, with a secret key, and it filters every query by the Clerk user ID. Row Level Security is on with no policies, so the public Supabase key cannot read or write sessions.
 
@@ -51,7 +72,7 @@ You need Node.js 22 or later, and free accounts for [Clerk](https://clerk.com), 
    npm install
    ```
 
-2. Create a Supabase project and run [`supabase-schema.sql`](supabase-schema.sql), then [`supabase-ai.sql`](supabase-ai.sql), in its SQL Editor.
+2. Create a Supabase project and run [`supabase-schema.sql`](supabase-schema.sql), then [`supabase-ai.sql`](supabase-ai.sql) and [`supabase-interviews.sql`](supabase-interviews.sql), in its SQL Editor.
 
 3. Create a `.env.local` file in the project root:
 
@@ -97,17 +118,20 @@ src/
   app/
     page.tsx            Home page
     practice/           Practice page
+    interview/          Mock interview and its report
     dashboard/          Session history and scores
-    api/                generate, feedback and sessions routes
+    api/                generate, feedback, sessions and interviews routes
   components/           Header, cards and dashboard
   lib/
     db/                 Sessions, question cache and daily limits
     ai/                 Gemini and Groq requests with fallback
+    interview/          The interview agent, its rules and prompts
     supabaseClient.ts   Server-only Supabase client
   proxy.ts              Login protection for pages
 evals/                  Measures how well the AI checks answers
 supabase-schema.sql     Sessions table and permissions
 supabase-ai.sql         Question cache and daily limits
+supabase-interviews.sql Mock interviews
 ```
 
 ## Evals
