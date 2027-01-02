@@ -8,6 +8,7 @@ const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/practice', label: 'Practice' },
   { href: '/interview', label: 'Interview' },
+  { href: '/notes', label: 'Notes' },
   { href: '/dashboard', label: 'Dashboard' },
 ];
 
@@ -57,7 +58,7 @@ export function SiteHeader() {
       </header>
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-50 flex border-t border-line bg-page md:hidden">
-        <NavLinks className="flex h-14 flex-1 items-center justify-center" />
+        <NavLinks className="flex h-14 flex-auto items-center justify-center px-1 text-sm" />
       </nav>
     </>
   );
