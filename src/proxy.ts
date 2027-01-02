@@ -7,7 +7,8 @@ const isPublicRoute = createRouteMatcher([
   '/sign-up(.*)',
   '/api/generate',
   '/api/feedback',
-  '/api/sessions'
+  '/api/sessions',
+  '/api/interviews(.*)'
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

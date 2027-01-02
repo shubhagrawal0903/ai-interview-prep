@@ -4,6 +4,7 @@ import { getSupabase } from '@/lib/supabaseClient';
 const DAILY_LIMITS = {
   generate: 10,
   feedback: 60,
+  interview: 3,
 };
 
 type AiRequestKind = keyof typeof DAILY_LIMITS;
