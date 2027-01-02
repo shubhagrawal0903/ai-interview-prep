@@ -5,6 +5,7 @@ const DAILY_LIMITS = {
   generate: 10,
   feedback: 60,
   interview: 3,
+  document: 5,
 };
 
 type AiRequestKind = keyof typeof DAILY_LIMITS;
