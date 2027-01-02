@@ -7,6 +7,7 @@ import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@cl
 const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/practice', label: 'Practice' },
+  { href: '/interview', label: 'Interview' },
   { href: '/dashboard', label: 'Dashboard' },
 ];
 
@@ -14,7 +15,7 @@ function NavLinks({ className }: { className: string }) {
   const pathname = usePathname();
 
   return LINKS.map(({ href, label }) => {
-    const isCurrent = pathname === href;
+    const isCurrent = pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
     return (
       <Link
         key={href}
