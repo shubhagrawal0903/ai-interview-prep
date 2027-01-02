@@ -11,9 +11,8 @@ const instrumentSans = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  // मैंने आपका original metadata रखा है
-  title: "AI Interview Prep - Master Your Interview Skills",
-  description: "Generate AI-powered interview questions and get instant feedback on your answers. Practice makes perfect!",
+  title: "Rehearse: practice interviews with AI",
+  description: "Talk to an AI interviewer, practice questions on any topic or from your own notes, and get feedback on every answer.",
 };
 
 // Clerk needs plain color values here, so these repeat the theme in globals.css
