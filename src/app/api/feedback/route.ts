@@ -1,19 +1,9 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { streamJson } from "@/lib/ai";
+import { createFeedbackRequest } from "@/lib/ai/feedbackRequest";
 import { DAILY_LIMIT_MESSAGE, refundAiQuota, spendAiQuota } from "@/lib/db/aiQuota";
 import { MAX_ANSWER_LENGTH, MAX_QUESTION_LENGTH } from "@/lib/inputLimits";
-
-// The AI writes the properties in this order, so the verdict arrives first
-const FEEDBACK_SCHEMA = {
-  type: "object",
-  properties: {
-    is_correct_enough: { type: "boolean" },
-    feedback: { type: "string" },
-  },
-  required: ["is_correct_enough", "feedback"],
-  additionalProperties: false,
-};
 
 const isTextWithin = (value: unknown, max: number) =>
   typeof value === "string" && value.length <= max;
@@ -50,33 +40,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: DAILY_LIMIT_MESSAGE }, { status: 429 });
     }
 
-    const prompt = `
-You are an expert technical interviewer evaluating answers.
-
-Question: ${question}
-
-Correct Answer: ${correctAnswer}
-
-User's Answer: ${userAnswer}
-
-Task: Evaluate if the user's answer is sufficiently correct and provide constructive feedback.
-
-Rules:
-1. Consider the answer "correct enough" if it captures the key concepts, even if wording differs
-2. Point out what they got right
-3. Suggest specific improvements
-4. Be encouraging and constructive
-5. The answer may have been dictated, so ignore spelling, punctuation and technical terms that were misheard as similar-sounding words
-
-Give the verdict (is_correct_enough) first, then the feedback as plain text without markdown.
-    `;
-
-    const pieces = await streamJson({ name: "feedback", prompt, schema: FEEDBACK_SCHEMA }).catch(
-      async (error) => {
-        await refundAiQuota(userId, "feedback");
-        throw error;
-      }
-    );
+    const feedbackRequest = createFeedbackRequest({ question, correctAnswer, userAnswer });
+    const pieces = await streamJson(feedbackRequest).catch(async (error) => {
+      await refundAiQuota(userId, "feedback");
+      throw error;
+    });
 
     const encoder = new TextEncoder();
     const body = new ReadableStream<Uint8Array>({
