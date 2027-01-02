@@ -36,7 +36,7 @@ export function SiteHeader() {
       <header className="sticky top-0 z-50 border-b border-line bg-page">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-8 px-5">
           <Link href="/" className="font-semibold tracking-tight">
-            Interview Prep
+            Rehearse
           </Link>
           <nav aria-label="Main" className="hidden gap-6 md:flex">
             <NavLinks className="py-2" />

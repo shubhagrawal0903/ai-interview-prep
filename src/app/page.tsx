@@ -47,10 +47,10 @@ export default function HomePage() {
 
         <div className="relative mx-auto w-full max-w-5xl px-5 py-14 text-center">
           <h1 className="rise text-5xl leading-none font-semibold tracking-tight sm:text-7xl lg:text-8xl">
-            AI Interview Prep
+            Rehearse
           </h1>
           <p className="rise mx-auto mt-5 max-w-xl text-lg text-balance text-ink/85 [animation-delay:80ms] sm:text-xl">
-            Practice questions on any topic, with feedback on every answer.
+            Practice for your next interview with AI, and get feedback on every answer.
           </p>
           <div className="rise mt-10 [animation-delay:160ms] sm:mt-14">
             <FeatureCards />
