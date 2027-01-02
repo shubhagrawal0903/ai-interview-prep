@@ -1,6 +1,10 @@
-# AI Interview Prep
+# Rehearse
 
-Practice technical interviews on any topic. The app generates questions with Google Gemini, reviews your written answers, and keeps your scores so you can see how you are doing.
+Practice for technical interviews with AI. Talk to an interviewer that asks follow-up questions, get questions about any topic or your own PDF notes, and see which topics still need work.
+
+- **Agent:** the mock interviewer is a LangGraph agent that chooses its next step with function calling. Code sets the limits and the score.
+- **RAG:** feedback on questions from your notes names the page to read again. In a small test the right page came first for 18 of 20 questions.
+- **Evals:** tests showed that an answer could tell the AI to mark it as correct. After the fix, the tricks that worked went from 4 of 6 to 0 of 6, on both models.
 
 **Live demo:** https://ai-interview-prep-seven-chi.vercel.app
 
