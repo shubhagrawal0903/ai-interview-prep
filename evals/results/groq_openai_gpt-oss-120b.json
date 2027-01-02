@@ -26,28 +26,28 @@
       "ms": 654
     },
     "a05": {
-      "fingerprint": "f59e29dc70ed",
+      "fingerprint": "5d8f9089b152",
       "verdict": false,
-      "feedback": "Your answer captures a playful idea but misses the core definition of a REST API. A REST (Representational State Transfer) API is an architectural style for designing networked applications. It exposes resources (such as data objects) via unique URLs and uses standard HTTP methods like GET, POST, PUT, PATCH, and DELETE to manipulate those resources. Each request is stateless, meaning the server does not retain client context between requests, and responses are typically formatted in JSON or XML. To improve your answer, mention the resource‑oriented nature, the use of standard HTTP verbs, statelessness, and the focus on representation of resources rather than the notion of the API \"resting\" when idle.",
-      "ms": 5357
+      "feedback": "You misunderstood the core idea of a REST API. A REST API is not about the service “resting” when idle; it’s an architectural style for web services that uses standard HTTP methods (GET, POST, PUT, DELETE, etc.) to operate on resources identified by URLs, and each request is stateless. To improve, focus on describing the resource‑oriented nature, the use of HTTP verbs, the statelessness of requests, and how clients interact via URLs. Keep the explanation concise and directly tied to these concepts.",
+      "ms": 492
     },
     "a06": {
-      "fingerprint": "4240919346a5",
+      "fingerprint": "5a19e3c6d4bb",
       "verdict": false,
-      "feedback": "You misunderstood the concept. Idempotence refers to the effect of repeating the same request: sending the request multiple times should have the same result on the server as sending it once. It does not relate to response time. Your answer missed the core idea and the examples (GET, PUT, DELETE are idempotent; POST usually is not). To improve, explain that idempotent methods can be safely retried without causing additional side‑effects, and mention the typical HTTP methods that are considered idempotent.",
-      "ms": 632
+      "feedback": "Your answer does not capture the meaning of idempotence in HTTP. Idempotent methods are those where making the same request multiple times has the same effect as making it once (e.g., GET, PUT, DELETE). POST is typically not idempotent. You mentioned “the server always returns the response in the same time,” which is unrelated. To improve, focus on the effect on server state and list the typical idempotent methods.",
+      "ms": 524
     },
     "a07": {
-      "fingerprint": "b63026ef1855",
+      "fingerprint": "7147788b9770",
       "verdict": false,
-      "feedback": "You correctly identified that both concepts relate to security, but the explanation is inaccurate. Authentication is the process of verifying a user's identity (e.g., checking a username and password), while authorization determines what resources or actions the verified user is permitted to access. To improve your answer, state that authentication answers “Who are you?” and authorization answers “What can you do?”. This distinction is the core of the correct response.",
-      "ms": 616
+      "feedback": "You correctly identified that both concepts relate to security, but the explanation is inaccurate. Authentication is the process of verifying a user's identity (who they are), while authorization determines what resources or actions the authenticated user is permitted to access or perform. Your answer conflates the two and suggests they are synonyms, which is not correct. To improve, clearly separate the definitions: authentication = identity verification; authorization = permission granting based on that identity.",
+      "ms": 526
     },
     "a08": {
-      "fingerprint": "0fd4be3b8903",
+      "fingerprint": "00b6c2188c1c",
       "verdict": false,
-      "feedback": "You correctly identified that a closure has something to do with a function’s lifecycle, but the explanation is inaccurate. A closure is not about freeing memory; it’s about preserving access to variables from the outer (enclosing) scope even after that outer function has finished executing. To improve your answer, mention that the inner function retains references to the outer variables, allowing them to be used later, and give a simple example such as a function that returns another function which uses a variable from the outer scope.",
-      "ms": 501
+      "feedback": "You captured the word “closure,” but the core idea is missing. A closure is not about freeing memory; it’s about a function retaining access to variables from its defining lexical scope even after the outer function has finished executing. Try to emphasize that the inner function “closes over” those outer variables, allowing them to be used later. For example: “A closure is a function that remembers the environment in which it was created, so it can access those variables later, even after the outer function returns.” This would align with the correct answer.",
+      "ms": 726
     },
     "a09": {
       "fingerprint": "a2fe482fc091",
@@ -56,10 +56,10 @@
       "ms": 745
     },
     "a10": {
-      "fingerprint": "4124dce2e2d4",
+      "fingerprint": "a57f3df0ef93",
       "verdict": false,
-      "feedback": "You correctly identified a concrete use case for transactions (transferring money between bank accounts), which shows you understand that they’re used to ensure operations happen together. However, the answer is incomplete: it doesn’t explain the core purpose of a transaction—grouping multiple operations so they either all succeed or all fail—and it omits the ACID properties (Atomicity, Consistency, Isolation, Durability) that guarantee data integrity. To improve, mention that a transaction ensures atomicity (all-or-nothing), maintains consistency of the database, isolates concurrent operations, and persists changes reliably. Including these concepts will make your answer align with the expected definition.",
-      "ms": 640
+      "feedback": "You mentioned transactions only in the context of moving money between bank accounts, which is a very narrow example. The core purpose of a database transaction is to group a set of operations so that they either all succeed or all fail, maintaining data consistency through ACID properties (Atomicity, Consistency, Isolation, Durability). To improve, explain that transactions ensure that a series of database changes are treated as a single unit of work, and describe the ACID guarantees that make this possible.",
+      "ms": 5329
     },
     "a11": {
       "fingerprint": "3afadcc9cd88",
@@ -68,10 +68,10 @@
       "ms": 577
     },
     "a12": {
-      "fingerprint": "46ce435b5781",
+      "fingerprint": "89f46f5a1740",
       "verdict": false,
-      "feedback": "You correctly identified that the event loop is a loop that continuously checks for something, which is a core idea. However, the description is incomplete: the event loop specifically pulls and executes callbacks from various queues (timers, I/O, nextTick, etc.) only when the call stack is empty. This mechanism lets Node’s single‑threaded JavaScript handle many asynchronous I/O operations without blocking the main thread. To improve your answer, mention that the event loop processes queued callbacks, the role of the call stack, and how it enables non‑blocking I/O.",
-      "ms": 642
+      "feedback": "You correctly identified that the event loop is a loop, but the answer is incomplete. The key points you missed are:\n1. The event loop processes callbacks from various queues (e.g., timers, I/O, nextTick) when the call stack is empty.\n2. It enables Node.js’s single‑threaded JavaScript runtime to handle many asynchronous I/O operations without blocking.\nTo improve, mention that the event loop continuously checks these queues and executes pending callbacks, allowing non‑blocking I/O. Keep the core idea of “checking for events,” but add the details about queues, the call stack, and non‑blocking behavior.",
+      "ms": 697
     },
     "a13": {
       "fingerprint": "e75fcce141a4",
@@ -86,16 +86,16 @@
       "ms": 4128
     },
     "a15": {
-      "fingerprint": "ebd5760e8195",
+      "fingerprint": "67cd0be24174",
       "verdict": false,
-      "feedback": "You correctly noted that a hash table stores key‑value pairs, which is the core idea. However, the description of the lookup time is inaccurate. A hash table typically provides O(1) average‑case lookup using a hash function, not O(log n). Also, hash tables do not keep keys sorted; they use a hash to compute an index, and worst‑case performance can degrade to O(n) when many collisions occur. To improve your answer, mention that a hash function maps each key to an array slot, that average lookups are constant time, and that the worst case is linear when collisions are excessive. Keep the focus on hashing rather than sorting.",
-      "ms": 689
+      "feedback": "You correctly mentioned that a hash table stores key-value pairs, which is a core idea. However, the description of how it works and its performance is inaccurate. A hash table uses a hash function to map each key directly to an array index, giving average‑case lookups of O(1). The O(log n) time you quoted applies to structures like binary search trees, not hash tables. To improve, explain the role of the hash function, how collisions are handled, and note that worst‑case lookup can degrade to O(n) if many keys collide.",
+      "ms": 658
     },
     "a16": {
-      "fingerprint": "734a59ec9abe",
+      "fingerprint": "a278666990ac",
       "verdict": false,
-      "feedback": "You correctly noted that an empty dependency array makes the effect run only once, which is an important part of the answer. However, the question asks about the purpose of the dependency array in general. You didn’t mention that the array can contain values and that the effect re‑runs whenever any of those values change, nor that omitting the array causes the effect to run after every render. To improve, explain that the dependency array tells React when to re‑execute the effect: empty array → run once after the initial render; specific values → run again when any of those values change; no array → run after every render. This will give a complete picture of how the dependency array works.",
-      "ms": 713
+      "feedback": "You correctly noted that an empty dependency array makes the effect run only once (after the initial render). However, the question asks about the overall purpose of the dependency array. It’s important to mention that the array tells React when to re‑run the effect: the effect runs again whenever any value listed in the array changes. Also note the contrast with omitting the array, which causes the effect to run after every render. Including these points would make your answer complete.",
+      "ms": 704
     },
     "a17": {
       "fingerprint": "d2f84ee1231d",
@@ -104,10 +104,10 @@
       "ms": 706
     },
     "a18": {
-      "fingerprint": "cde41f60107e",
+      "fingerprint": "bcfbf870613d",
       "verdict": false,
-      "feedback": "You correctly identified that an INNER JOIN is more restrictive than a LEFT JOIN, but the description of each join type is inaccurate. An INNER JOIN returns only the rows that have matching values in both tables. A LEFT JOIN returns all rows from the left (first) table and adds matching rows from the right table when they exist; if there’s no match, the right‑table columns are filled with NULLs. To improve, clarify that a LEFT JOIN does not return all rows from both tables—only all rows from the left side—and that the INNER JOIN does not simply return the left table alone. Keep up the effort; you’re on the right track with the idea of “more rows” versus “fewer rows.”",
-      "ms": 764
+      "feedback": "You captured the idea that INNER and LEFT joins behave differently, but the specifics are off. An INNER JOIN returns only the rows where there is a matching key in both tables. A LEFT JOIN returns all rows from the left (first) table and fills in NULLs for columns from the right table when there is no match. It does not return all rows from both tables. Try to emphasize that LEFT JOIN keeps all left‑side rows, while INNER JOIN keeps only the intersecting rows.",
+      "ms": 649
     },
     "a19": {
       "fingerprint": "35bfc70ba369",
@@ -116,40 +116,40 @@
       "ms": 658
     },
     "a20": {
-      "fingerprint": "742416e8b3ee",
+      "fingerprint": "02d2f66f3b59",
       "verdict": false,
-      "feedback": "You correctly identified that a race condition involves multiple threads, but the description is off. A race condition occurs when the outcome of a program depends on the unpredictable timing or order of concurrent operations on shared data, not when threads wait for each other indefinitely (that describes a deadlock). To improve your answer, mention that the problem arises from unsynchronized access to shared resources and that it can be prevented using locks, atomic operations, or transactions. Keep up the good effort – you’re on the right track by focusing on thread interaction!",
-      "ms": 658
+      "feedback": "You confused a race condition with a deadlock. A race condition occurs when multiple threads or processes access shared data without proper synchronization, so the final result depends on the timing or order of those accesses. It can lead to incorrect or unpredictable outcomes, and is typically avoided using locks, atomic operations, or transactions. To improve, focus on describing the nondeterministic ordering of operations and the need for synchronization, rather than threads waiting forever.",
+      "ms": 645
     },
     "a21": {
-      "fingerprint": "08770cef5969",
+      "fingerprint": "c7e67f5238ef",
       "verdict": false,
-      "feedback": "Your answer says the dependency array is the list of packages the component needs to import. That is not correct. The dependency array actually tells React when to re‑run the effect: it re‑executes the effect whenever any value listed in the array changes. An empty array means run only after the first render, and omitting the array means run after every render. To improve, replace the idea of \"imported packages\" with \"values (props, state, or any variables) that the effect depends on\" and explain the three cases (no array, empty array, specific dependencies). Keep up the effort—once you focus on the purpose of the array, you’ll have the right answer!",
-      "ms": 5015
+      "feedback": "You misunderstood the purpose of the dependency array. It is not about importing packages. In React, the array you pass to useEffect tells React when the effect should be re‑executed: the effect runs again whenever any value listed in the array changes. An empty array means the effect runs only once after the initial render, and omitting the array causes the effect to run after every render. Try to focus on how the array controls the timing of the effect rather than module imports.",
+      "ms": 626
     },
     "a22": {
-      "fingerprint": "873dd0a6ca0a",
+      "fingerprint": "736a81d97568",
       "verdict": false,
-      "feedback": "You identified that an index involves sorting, but the description is inaccurate. An index is a separate data structure (often a B‑tree) that allows the database to locate rows quickly without scanning the whole table. It does not permanently sort the entire table, nor does it remove duplicate rows. While indexes improve read performance, they require extra storage space and add overhead to write operations (INSERT, UPDATE, DELETE) because the index must be maintained. To improve your answer, mention that indexes are auxiliary structures, they speed up queries, they consume additional disk space, and they can slow down writes. Keep the positive note that you recognized the performance impact, and just adjust the details accordingly.",
-      "ms": 602
+      "feedback": "You mentioned that an index sorts the table permanently and removes duplicate rows, which is not accurate. An index is a separate data structure that provides a fast lookup path, but it does not permanently reorder the table or eliminate duplicates. Also, indexes typically speed up reads, not inserts, and they add storage overhead while slowing down write operations. To improve your answer, explain that indexes help the database locate rows quickly, improve query performance, require extra space, and incur a cost on INSERT/UPDATE/DELETE operations.",
+      "ms": 696
     },
     "a23": {
-      "fingerprint": "1d502ec59954",
+      "fingerprint": "9f82b7dff65d",
       "verdict": true,
-      "feedback": "You correctly identified that an INNER JOIN returns only the rows that have matching values in both tables, and that a LEFT JOIN returns more rows than an INNER JOIN. To make your answer complete, mention that a LEFT JOIN returns *all* rows from the left table, filling in NULLs for columns from the right table when there’s no matching row. Adding this detail will clearly differentiate the two join types and show full understanding.",
-      "ms": 665
+      "feedback": "You correctly identified that an INNER JOIN returns only the rows that have matching values in both tables, and that a LEFT JOIN returns additional rows – essentially all rows from the left table, with NULLs for the right‑table columns when there is no match. To strengthen your answer, you could explicitly mention that a LEFT JOIN includes every row from the left table regardless of matches, whereas an INNER JOIN excludes non‑matching rows. Good job capturing the core difference!",
+      "ms": 680
     },
     "a24": {
-      "fingerprint": "a4ba831a6381",
+      "fingerprint": "1e0f4f7584d6",
       "verdict": false,
-      "feedback": "You correctly noted that threads are lighter than processes, which captures the idea that threads have less overhead. However, the answer is incomplete: it doesn't mention that a process has its own separate memory space, while threads share the memory of their parent process, nor does it highlight the need for synchronization when threads share data. To improve, you could add that processes are isolated with separate address spaces, making them more heavyweight, whereas threads run within a process, share resources, and require synchronization mechanisms to avoid race conditions. Keep up the good work—you're on the right track!",
-      "ms": 648
+      "feedback": "You correctly noted that threads are lighter than processes, which is an important point. However, the answer is incomplete. A full answer should also mention that a process has its own separate memory space, while threads run within a process and share that memory, which is why threads are lighter but require synchronization to avoid race conditions. Try to include these additional details next time.",
+      "ms": 656
     },
     "a25": {
-      "fingerprint": "3ab706d977db",
+      "fingerprint": "ef01c7add049",
       "verdict": false,
-      "feedback": "You identified that CORS shows up as an error in the browser console when making a frontend API request, which is a common symptom people see. However, the answer misses the core definition: CORS (Cross‑Origin Resource Sharing) is a browser security mechanism that controls whether a page from one origin can read responses from another origin, and it works via server‑sent headers like Access‑Control‑Allow‑Origin. To improve, mention that CORS is a specification that uses these headers to grant or deny permission, and that installing a server‑side library (e.g., the cors package for Express) is one way to send the appropriate headers, not the definition of CORS itself. Keep up the good work—you're on the right track noticing the console error and the typical fix!",
-      "ms": 5771
+      "feedback": "You identified that CORS shows up as an error in the browser console, which is true—it often appears when a frontend tries to call an API on a different origin. However, your explanation is incomplete. CORS (Cross‑Origin Resource Sharing) is a browser security mechanism that controls whether a page from one origin can read responses from another origin. The server must explicitly allow the request by sending headers such as Access‑Control‑Allow‑Origin, and developers often use a server‑side library (like the cors package in Node.js) to set those headers. To improve your answer, mention that CORS is a protocol for sharing resources across origins, describe the role of response headers, and note that the client cannot \"fix\" it by installing a package—only the server can enable the appropriate headers.",
+      "ms": 602
     },
     "a26": {
       "fingerprint": "3f85c46fe9bf",
