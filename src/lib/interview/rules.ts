@@ -35,6 +35,13 @@ export function getScore(turns: Turn[]): number | null {
   return Math.round(ratings.reduce((sum, points) => sum + points, 0) / ratings.length);
 }
 
+/** How many answers got each rating. */
+export function countRatings(turns: Turn[]): Record<Rating, number> {
+  const counts = { strong: 0, partial: 0, weak: 0 };
+  for (const { rating } of turns) if (rating) counts[rating] += 1;
+  return counts;
+}
+
 export function toView(id: string, state: InterviewState): InterviewView {
   const isFinished = state.report !== null;
   const topics = [...new Set(state.turns.map((turn) => turn.topic))];

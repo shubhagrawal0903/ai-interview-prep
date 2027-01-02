@@ -1,6 +1,6 @@
 import { getSupabase } from '@/lib/supabaseClient';
-import { getScore } from '@/lib/interview/rules';
-import type { InterviewListItem, InterviewState } from '@/lib/interview/types';
+import { countRatings, getScore } from '@/lib/interview/rules';
+import type { InterviewListItem, InterviewState, Turn } from '@/lib/interview/types';
 
 /** Longer than one turn can take, so a crashed request cannot block the interview for good. */
 const LOCK_MS = 150_000;
@@ -70,14 +70,21 @@ export async function unlockInterview(userId: string, id: string, state?: Interv
   if (error) throw error;
 }
 
+type InterviewRow = Omit<InterviewListItem, 'ratings'> & { is_finished: boolean; turns: Turn[] };
+
 /** The user's interviews, newest first. */
 export async function listInterviews(userId: string): Promise<InterviewListItem[]> {
   const { data, error } = await getSupabase()
     .from('interviews')
-    .select('id, target, level, score, created_at')
+    .select('id, target, level, score, is_finished, created_at, turns:state->turns')
     .eq('user_id', userId)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .overrideTypes<InterviewRow[], { merge: false }>();
 
   if (error) throw error;
-  return data;
+  // Only the counts leave the server. Ratings of a running interview are still secret.
+  return data.map(({ turns, is_finished, ...interview }) => ({
+    ...interview,
+    ratings: is_finished ? countRatings(turns) : null,
+  }));
 }

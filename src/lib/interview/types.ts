@@ -49,5 +49,7 @@ export interface InterviewListItem {
   target: string;
   level: Level;
   score: number | null;
+  /** How many answers got each rating. Null until the interview is finished. */
+  ratings: Record<Rating, number> | null;
   created_at: string;
 }
