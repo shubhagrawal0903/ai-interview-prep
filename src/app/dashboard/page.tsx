@@ -1,16 +1,32 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { AnalyticsBoard } from '@/components/analytics/AnalyticsBoard';
 import { InterviewList } from '@/components/interview/InterviewList';
+import { SessionTable } from '@/components/SessionTable';
+import type { AnswerRecord, InterviewRecord } from '@/lib/analytics';
 import type { InterviewListItem } from '@/lib/interview/types';
 import type { InterviewSession } from '@/lib/sessionTypes';
 import { calculateSessionScore } from '@/lib/utils/scoreCalculator';
-import { DashboardSummary } from '@/components/DashboardSummary';
-import { SessionTable, type ScoredSession } from '@/components/SessionTable';
-import Link from 'next/link';
+
+const toAnswers = (sessions: InterviewSession[]): AnswerRecord[] =>
+  sessions.flatMap(({ topic, created_at, session_data }) => {
+    const isFromNotes = session_data.some(({ page }) => page !== undefined);
+    return session_data.flatMap(({ question, ai_feedback }) =>
+      ai_feedback
+        ? [{ question, topic, isCorrect: ai_feedback.is_correct_enough, date: new Date(created_at), isFromNotes }]
+        : []
+    );
+  });
+
+const toInterviewRecords = (interviews: InterviewListItem[]): InterviewRecord[] =>
+  interviews.flatMap(({ score, ratings, created_at }) =>
+    score === null || ratings === null ? [] : [{ score, ratings, date: new Date(created_at) }]
+  );
 
 export default function DashboardPage() {
-  const [scoredSessions, setScoredSessions] = useState<ScoredSession[]>([]);
+  const [sessions, setSessions] = useState<InterviewSession[]>([]);
   // null when they could not be loaded, which must not hide the practice sessions
   const [interviews, setInterviews] = useState<InterviewListItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -19,25 +35,14 @@ export default function DashboardPage() {
   useEffect(() => {
     async function loadSessions() {
       try {
-        // The API returns only the signed-in user's sessions
+        // The APIs return only what belongs to the signed-in user
         const [response, interviewsResponse] = await Promise.all([
           fetch('/api/sessions'),
           fetch('/api/interviews'),
         ]);
         if (interviewsResponse.ok) setInterviews((await interviewsResponse.json()).interviews);
         if (!response.ok) throw new Error(`Sessions API returned ${response.status}`);
-
-        const { sessions }: { sessions: InterviewSession[] } = await response.json();
-
-        setScoredSessions(
-          sessions.map((session) => ({
-            id: session.id,
-            topic: session.topic,
-            score: calculateSessionScore(session.session_data),
-            date: session.created_at,
-            data: session.session_data,
-          }))
-        );
+        setSessions((await response.json()).sessions);
       } catch (err) {
         console.error('Error loading sessions:', err);
         setError('Failed to load session history');
@@ -49,19 +54,11 @@ export default function DashboardPage() {
     loadSessions();
   }, []);
 
-  // Calculate averageScore and totalSessions from scoredSessions
-  const totalSessions = scoredSessions.length;
-  const averageScore = totalSessions > 0
-    ? Math.round(scoredSessions.reduce((sum, session) => sum + session.score, 0) / totalSessions)
-    : 0;
-
-  const answeredQuestions = scoredSessions.reduce(
-    (sum, session) => sum + session.data.filter((item) => item.ai_feedback).length,
-    0
-  );
+  const answers = useMemo(() => toAnswers(sessions), [sessions]);
+  const interviewRecords = useMemo(() => toInterviewRecords(interviews ?? []), [interviews]);
 
   return (
-    <main className="mx-auto min-h-[calc(100svh-3.5rem)] max-w-3xl px-5 pt-10 pb-28 sm:pt-14 md:pb-20">
+    <main className="mx-auto min-h-[calc(100svh-3.5rem)] max-w-5xl px-5 pt-10 pb-28 sm:pt-14 md:pb-20">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Dashboard</h1>
         <Link href="/practice" className="btn-primary">
@@ -83,23 +80,31 @@ export default function DashboardPage() {
 
       {!isLoading && !error && (
         <>
-          {totalSessions > 0 && (
+          {answers.length + interviewRecords.length > 0 && (
             <div className="mt-8">
-              <DashboardSummary
-                averageScore={averageScore}
-                totalSessions={totalSessions}
-                answeredQuestions={answeredQuestions}
-              />
+              <AnalyticsBoard answers={answers} interviews={interviewRecords} />
             </div>
           )}
-          {interviews && (
-            <>
-              <h2 className="mt-14 mb-3 text-lg font-medium">Mock interviews</h2>
-              <InterviewList interviews={interviews} />
-            </>
-          )}
-          <h2 className="mt-14 mb-3 text-lg font-medium">Practice sessions</h2>
-          <SessionTable scoredSessions={scoredSessions} />
+          <div className="mt-14 grid gap-x-12 gap-y-14 lg:grid-cols-2">
+            <section className="min-w-0">
+              <h2 className="mb-3 text-lg font-medium">Practice sessions</h2>
+              <SessionTable
+                scoredSessions={sessions.map(({ id, topic, created_at, session_data }) => ({
+                  id,
+                  topic,
+                  score: calculateSessionScore(session_data),
+                  date: created_at,
+                  data: session_data,
+                }))}
+              />
+            </section>
+            {interviews && (
+              <section className="min-w-0">
+                <h2 className="mb-3 text-lg font-medium">Mock interviews</h2>
+                <InterviewList interviews={interviews} />
+              </section>
+            )}
+          </div>
         </>
       )}
     </main>
