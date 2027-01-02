@@ -14,11 +14,13 @@ Practice technical interviews on any topic. The app generates questions with Goo
 - **Practice from your notes:** upload a PDF and get questions about it, with feedback that is checked against your notes and names the page to read again.
 - **Spoken answers:** dictate with the microphone in browsers that support the Web Speech API.
 - **Expected answers:** reveal the model answer for any question when you want to compare.
-- **Dashboard:** see your past sessions, average score, answers and feedback.
+- **Analytics dashboard:** streak and activity calendar, score trend, results over time, interview ratings, topics from weakest to strongest and questions to try again, for the last 30 or 90 days or all time.
 - **Private accounts:** sign in with Clerk. You only ever see your own sessions.
 - **Works on mobile:** responsive layout with a bottom navigation bar.
 
 ![Practice page](docs/screenshots/practice.jpg)
+
+![Dashboard with sample data](docs/screenshots/dashboard.jpg)
 
 ## Tech stack
 
@@ -120,6 +122,7 @@ You need Node.js 22 or later, and free accounts for [Clerk](https://clerk.com), 
 | `npm run build` | Creates a production build and checks types |
 | `npm run start` | Serves the production build |
 | `npm run lint` | Runs ESLint |
+| `npm test` | Tests the calculations behind the dashboard |
 
 ## Project structure
 
@@ -133,7 +136,9 @@ src/
     dashboard/          Session history and scores
     api/                generate, feedback, sessions, interviews and documents routes
   components/           Header, cards and dashboard
+    charts/             Charts drawn with plain SVG
   lib/
+    analytics.ts        Calculations for the dashboard, with tests
     db/                 Sessions, question cache and daily limits
     ai/                 Gemini and Groq requests with fallback
     documents/          Reads PDFs, splits them and writes questions from them
