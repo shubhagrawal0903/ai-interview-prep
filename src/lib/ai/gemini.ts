@@ -1,13 +1,13 @@
 import 'server-only';
 import { ApiError, GoogleGenAI } from '@google/genai';
+import models from './models.json';
 import type { JsonRequest } from './types';
 
-const MODEL = 'gemini-3.5-flash-lite';
 const TIMEOUT_MS = 20_000;
 
 function createRequest({ prompt, schema }: JsonRequest) {
   return {
-    model: MODEL,
+    model: models.gemini,
     contents: prompt,
     config: {
       responseMimeType: 'application/json',

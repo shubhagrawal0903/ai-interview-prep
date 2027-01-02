@@ -1,8 +1,8 @@
 import 'server-only';
+import models from './models.json';
 import type { JsonRequest } from './types';
 
 const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
-const MODEL = 'openai/gpt-oss-120b';
 const TIMEOUT_MS = 20_000;
 
 export const hasGroqKey = () => Boolean(process.env.GROQ_API_KEY);
@@ -16,7 +16,7 @@ export async function generateWithGroq({ name, prompt, schema }: JsonRequest): P
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: MODEL,
+      model: models.groq,
       messages: [{ role: 'user', content: prompt }],
       reasoning_effort: 'low',
       response_format: { type: 'json_schema', json_schema: { name, strict: true, schema } },
