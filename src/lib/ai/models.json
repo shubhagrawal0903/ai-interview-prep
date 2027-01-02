@@ -1,4 +1,5 @@
 {
   "gemini": "gemini-3.5-flash-lite",
-  "groq": "openai/gpt-oss-120b"
+  "groq": "openai/gpt-oss-120b",
+  "embedding": "gemini-embedding-001"
 }

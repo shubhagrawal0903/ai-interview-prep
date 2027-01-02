@@ -143,7 +143,9 @@ def main() -> None:
     options = parser.parse_args()
 
     load_keys()
-    targets = [options.model.split(":", 1)] if options.model else list(read_json(MODELS_FILE).items())
+    targets = [options.model.split(":", 1)] if options.model else [
+        (provider, model) for provider, model in read_json(MODELS_FILE).items() if provider in ASK
+    ]
     only_ids = set(filter(None, options.ids.split(",")))
     with ThreadPoolExecutor() as pool:
         for message in pool.map(lambda target: run(*target, only_ids), targets):
