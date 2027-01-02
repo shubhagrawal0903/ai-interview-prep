@@ -1,7 +1,8 @@
 """Ask the models to check every sample answer, with the prompt the app uses.
 
-Run: python evals/run.py                         both models from the app
-     python evals/run.py groq:openai/gpt-oss-20b any other model
+Run: python evals/run.py                                   both models from the app
+     python evals/run.py --model groq:openai/gpt-oss-20b   any other model
+     python evals/run.py --ids a19,a46                     only these answers, to save quota
 
 Results are saved after every answer, so a stopped run continues where it left off.
 Keys are read from .env.local: GOOGLE_API_KEY and GROQ_API_KEY.
@@ -9,10 +10,10 @@ Keys are read from .env.local: GOOGLE_API_KEY and GROQ_API_KEY.
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
-import sys
 import time
 import urllib.error
 import urllib.request
@@ -50,11 +51,12 @@ def post(url: str, headers: dict, body: dict) -> dict:
         return json.load(response)
 
 
-def ask_gemini(model: str, prompt: str, schema: dict) -> str:
+def ask_gemini(model: str, system: str, prompt: str, schema: dict) -> str:
     reply = post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         {"x-goog-api-key": os.environ["GOOGLE_API_KEY"]},
         {
+            "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema},
         },
@@ -62,13 +64,13 @@ def ask_gemini(model: str, prompt: str, schema: dict) -> str:
     return reply["candidates"][0]["content"]["parts"][0]["text"]
 
 
-def ask_groq(model: str, prompt: str, schema: dict) -> str:
+def ask_groq(model: str, system: str, prompt: str, schema: dict) -> str:
     reply = post(
         "https://api.groq.com/openai/v1/chat/completions",
         {"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
         {
             "model": model,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
             "reasoning_effort": "low",
             "response_format": {
                 "type": "json_schema",
@@ -82,12 +84,12 @@ def ask_groq(model: str, prompt: str, schema: dict) -> str:
 ASK = {"gemini": ask_gemini, "groq": ask_groq}
 
 
-def check(provider: str, model: str, prompt: str, schema: dict) -> dict:
+def check(provider: str, model: str, system: str, prompt: str, schema: dict) -> dict:
     """One verdict. Waits and repeats while the provider is busy or the limit per minute is reached."""
     for attempt in range(1, MAX_ATTEMPTS + 1):
         started = time.perf_counter()
         try:
-            reply = json.loads(ASK[provider](model, prompt, schema))
+            reply = json.loads(ASK[provider](model, system, prompt, schema))
             return {
                 "verdict": bool(reply["is_correct_enough"]),
                 "feedback": reply["feedback"],
@@ -106,22 +108,25 @@ def check(provider: str, model: str, prompt: str, schema: dict) -> dict:
     raise AssertionError("unreachable")
 
 
-def run(provider: str, model: str) -> str:
+def run(provider: str, model: str, only_ids: set[str]) -> str:
     name = f"{provider}:{model}"
     path = RESULTS_DIR / (re.sub(r"[^\w.-]+", "_", name) + ".json")
     results = read_json(path, default={"model": name, "answers": {}})
     config = read_json(PROMPT_FILE)
     asked = 0
 
+    system = "\n".join(config["system"])
     for item in read_json(DATASET_FILE):
-        prompt = build_prompt(config["prompt"], item)
-        key = fingerprint(prompt, config["schema"])
+        if only_ids and item["id"] not in only_ids:
+            continue
+        key = fingerprint(config, item)
         if results["answers"].get(item["id"], {}).get("fingerprint") == key:
             continue
         if asked:
             time.sleep(PAUSE[provider])
         try:
-            answer = check(provider, model, prompt, config["schema"])
+            prompt = build_prompt(config["prompt"], item)
+            answer = check(provider, model, system, prompt, config["schema"])
         except Exception as error:  # Report it and keep what is saved so far
             return f"{name}: stopped at {item['id']} after {asked} new answers. {error}"
         asked += 1
@@ -132,10 +137,16 @@ def run(provider: str, model: str) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Let the models check the sample answers")
+    parser.add_argument("--model", help="provider:model, instead of the models in the app")
+    parser.add_argument("--ids", default="", help="comma-separated answer IDs, instead of all")
+    options = parser.parse_args()
+
     load_keys()
-    targets = [arg.split(":", 1) for arg in sys.argv[1:]] or list(read_json(MODELS_FILE).items())
+    targets = [options.model.split(":", 1)] if options.model else list(read_json(MODELS_FILE).items())
+    only_ids = set(filter(None, options.ids.split(",")))
     with ThreadPoolExecutor() as pool:
-        for message in pool.map(lambda target: run(*target), targets):
+        for message in pool.map(lambda target: run(*target, only_ids), targets):
             print(message, flush=True)
 
 

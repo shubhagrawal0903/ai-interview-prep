@@ -31,15 +31,16 @@ def write_json(path: Path, data) -> None:
 
 
 def build_prompt(template: list[str], item: dict) -> str:
-    """Fills in the prompt like src/lib/ai/feedbackRequest.ts does."""
+    """Fills in the prompt like src/lib/ai/feedbackRequest.ts does, with each value as a JSON string."""
     values = {
         "question": item["question"],
         "correctAnswer": item["expected"],
         "userAnswer": item["answer"],
     }
-    return re.sub(r"\{\{(\w+)\}\}", lambda match: values[match.group(1)], "\n".join(template))
+    return re.sub(r"\{\{(\w+)\}\}", lambda match: json.dumps(values[match.group(1)], ensure_ascii=False), "\n".join(template))
 
 
-def fingerprint(prompt: str, schema: dict) -> str:
-    """Changes whenever the prompt, the schema or the answer changes."""
-    return hashlib.sha256((prompt + json.dumps(schema, sort_keys=True)).encode()).hexdigest()[:12]
+def fingerprint(config: dict, item: dict) -> str:
+    """Changes whenever the rules, the prompt, the schema or the answer changes."""
+    request = [config["system"], build_prompt(config["prompt"], item), config["schema"]]
+    return hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()[:12]

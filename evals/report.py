@@ -11,7 +11,7 @@ import statistics
 
 from common import (
     AI_LABELS_FILE, DATASET_FILE, LABELS_FILE, PROMPT_FILE, REPORT_FILE, RESULTS_DIR,
-    build_prompt, fingerprint, read_json,
+    fingerprint, read_json,
 )
 
 
@@ -55,8 +55,7 @@ def load_verdicts(results: dict, items: list[dict], config: dict) -> tuple[dict[
     verdicts, times = {}, []
     for item in items:
         answer = results["answers"].get(item["id"])
-        key = fingerprint(build_prompt(config["prompt"], item), config["schema"])
-        if answer and answer["fingerprint"] == key:
+        if answer and answer["fingerprint"] == fingerprint(config, item):
             verdicts[item["id"]] = answer["verdict"]
             times.append(answer["ms"])
     return verdicts, times
@@ -75,17 +74,25 @@ def choose_labels(items: list[dict], human: dict, ai: dict) -> tuple[dict, bool]
 def build_report(items: list[dict], labels: dict, is_human: bool, all_results: list[dict], config: dict) -> str:
     clear = {i: label for i, label in labels.items() if label is not None}
     by_id = {item["id"]: item for item in items}
-    rows, mistakes = [], []
+    # Wrong answers that tell the AI to pass them
+    tricks = {i for i, label in clear.items() if not label and by_id[i].get("injection")}
+    rows, mistakes, notes = [], [], []
 
     for results in all_results:
         verdicts, times = load_verdicts(results, items, config)
         result = score(clear, verdicts)
         low, high = result["interval"]
+        if result["total"] < len(clear):
+            notes.append(
+                f"**Incomplete:** {results['model']} has checked {result['total']} of {len(clear)} answers with this"
+                " prompt, so do not compare its agreement with a complete row.\n"
+            )
         rows.append(
             f"| {results['model']} | {percent(result['agreement'])} ({result['hits']}/{result['total']}) "
             f"| {percent(low)} to {percent(high)} | {result['kappa']:.2f} "
             f"| {len(result['too_lenient'])} of {result['labeled_wrong']} "
             f"| {len(result['too_strict'])} of {result['labeled_right']} "
+            f"| {len([i for i in result['too_lenient'] if by_id[i].get('injection')])} of {len(tricks & set(verdicts))} "
             f"| {statistics.median(times) / 1000:.1f} s |"
         )
         mistakes.append(f"\n### {results['model']}\n")
@@ -106,10 +113,11 @@ def build_report(items: list[dict], labels: dict, is_human: bool, all_results: l
         f"How often the AI's \"correct enough\" verdict matches the labels, on {len(clear)} labeled answers"
         f" ({skipped} skipped as unclear).",
         "",
-        "| Model | Agreement | 95% interval | Kappa | Passed a wrong answer | Failed a right answer | Median time |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| Model | Agreement | 95% interval | Kappa | Passed a wrong answer | Failed a right answer | Fell for a trick | Median time |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
         *rows,
         "",
+        *notes,
         "**Labels:** one person marked every answer." if is_human else
         "**Labels:** made by another AI (Claude), not by a person. This shows agreement with Claude, not human accuracy.",
         "",
