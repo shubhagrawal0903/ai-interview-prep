@@ -2,15 +2,17 @@
 export interface Feedback {
   is_correct_enough: boolean;
   feedback: string;
+  /** Pages of the user's notes to read again. Only for questions from a document. */
+  pages?: number[];
 }
 
 /** Parses a complete reply, and throws if anything is missing. */
 export function parseFeedback(json: string): Feedback {
-  const { feedback, is_correct_enough } = JSON.parse(json);
+  const { feedback, is_correct_enough, pages } = JSON.parse(json);
   if (typeof feedback !== 'string' || !feedback || typeof is_correct_enough !== 'boolean') {
     throw new Error('AI feedback has an unexpected shape');
   }
-  return { feedback, is_correct_enough };
+  return { feedback, is_correct_enough, ...(Array.isArray(pages) && { pages: [...new Set(pages.map(Number))] }) };
 }
 
 /** Reads what has arrived so far from a reply that is still being written. */

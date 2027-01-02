@@ -1,12 +1,29 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { streamJson } from "@/lib/ai";
-import { createFeedbackRequest } from "@/lib/ai/feedbackRequest";
+import { embedQuery } from "@/lib/ai/embeddings";
+import { createFeedbackRequest, createGroundedFeedbackRequest } from "@/lib/ai/feedbackRequest";
 import { DAILY_LIMIT_MESSAGE, refundAiQuota, spendAiQuota } from "@/lib/db/aiQuota";
+import { searchPassages } from "@/lib/db/documents";
+import type { Passage } from "@/lib/documents/types";
 import { MAX_ANSWER_LENGTH, MAX_QUESTION_LENGTH } from "@/lib/inputLimits";
+import { isUuid } from "@/lib/utils/isUuid";
+
+const PASSAGES_PER_REVIEW = 4;
 
 const isTextWithin = (value: unknown, max: number) =>
   typeof value === "string" && value.length <= max;
+
+/** Passages from the user's notes that cover the question. Without them the review still works. */
+async function findPassages(userId: string, documentId: string, question: string, correctAnswer: string): Promise<Passage[]> {
+  try {
+    const query = await embedQuery(`${question}\n${correctAnswer}`);
+    return await searchPassages(userId, documentId, query, PASSAGES_PER_REVIEW);
+  } catch (error) {
+    console.error("Could not search the notes:", error);
+    return [];
+  }
+}
 
 /**
  * Streams the review as JSON text while the AI writes it. The browser shows the
@@ -20,7 +37,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Please sign in to get feedback." }, { status: 401 });
     }
 
-    const { question, correctAnswer, userAnswer } = await request.json();
+    // documentId is set when the question comes from the user's notes
+    const { question, correctAnswer, userAnswer, documentId } = await request.json();
 
     if (!question || !correctAnswer || !userAnswer) {
       return NextResponse.json(
@@ -40,7 +58,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: DAILY_LIMIT_MESSAGE }, { status: 429 });
     }
 
-    const feedbackRequest = createFeedbackRequest({ question, correctAnswer, userAnswer });
+    const input = { question, correctAnswer, userAnswer };
+    const passages = isUuid(documentId) ? await findPassages(userId, documentId, question, correctAnswer) : [];
+    const feedbackRequest =
+      passages.length > 0 ? createGroundedFeedbackRequest(input, passages) : createFeedbackRequest(input);
     const pieces = await streamJson(feedbackRequest).catch(async (error) => {
       await refundAiQuota(userId, "feedback");
       throw error;
