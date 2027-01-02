@@ -105,9 +105,14 @@ src/
     ai/                 Gemini and Groq requests with fallback
     supabaseClient.ts   Server-only Supabase client
   proxy.ts              Login protection for pages
+evals/                  Measures how well the AI checks answers
 supabase-schema.sql     Sessions table and permissions
 supabase-ai.sql         Question cache and daily limits
 ```
+
+## Evals
+
+The Python scripts in [`evals/`](evals) measure how often the AI's verdict matches a reference label, for both models and with the prompt the app uses. See the [latest report](evals/REPORT.md).
 
 ## Deploy
 
