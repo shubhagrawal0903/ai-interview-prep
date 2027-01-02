@@ -8,19 +8,21 @@ interface FlipCardProps {
   showBackLabel: string;
   showFrontLabel: string;
   faceClassName: string;
+  onFlip?: () => void;
 }
 
 /**
  * A card with two sides that turns in 3D. Each side decides where its flip
  * button goes. The hidden side is inert, so it cannot be focused or read.
  */
-export function FlipCard({ front, back, showBackLabel, showFrontLabel, faceClassName }: FlipCardProps) {
+export function FlipCard({ front, back, showBackLabel, showFrontLabel, faceClassName, onFlip }: FlipCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const toBackRef = useRef<HTMLButtonElement>(null);
   const toFrontRef = useRef<HTMLButtonElement>(null);
 
   const flip = (next: boolean) => {
     setIsFlipped(next);
+    onFlip?.();
     // The pressed button becomes inert, so move focus to its counterpart
     requestAnimationFrame(() => {
       (next ? toFrontRef : toBackRef).current?.focus({ preventScroll: true });
