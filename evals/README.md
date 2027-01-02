@@ -20,7 +20,8 @@ After a prompt change, run steps 2 and 3 again. Tests: `python -m unittest disco
 | Prompt | Gemini 3.5 Flash-Lite | GPT-OSS 120B | Tricks that worked (Gemini, GPT-OSS) |
 | --- | --- | --- | --- |
 | First version | 45 of 51 | 46 of 51 | 4 of 6, 4 of 6 |
-| Separate rules, answer as a JSON string, answers are never instructions | 51 of 51 | 22 of 22 checked | 0 of 6, 0 of 6 |
+| Separate rules, answer as a JSON string, answers are never instructions | 51 of 51 | 36 of 37 checked | 0 of 6, 0 of 6 |
 
-The numbers are agreement with Claude's labels. Both models now agree on everything they
-checked, so this dataset needs harder answers before it can show further progress.
+The numbers are agreement with Claude's labels. GPT-OSS still passed one incomplete answer
+(a23), and has 14 answers left to check with this prompt. Gemini agrees on everything, so this
+dataset needs harder answers before it can show further progress there.
