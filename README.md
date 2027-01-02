@@ -40,7 +40,7 @@ Every API route requires a signed-in user. The browser never talks to Supabase: 
 
 ## Run it locally
 
-You need Node.js 20.9 or later, and free accounts for [Clerk](https://clerk.com), [Supabase](https://supabase.com) and [Google AI Studio](https://aistudio.google.com).
+You need Node.js 22 or later, and free accounts for [Clerk](https://clerk.com), [Supabase](https://supabase.com) and [Google AI Studio](https://aistudio.google.com).
 
 1. Clone the repository and install the packages:
 
