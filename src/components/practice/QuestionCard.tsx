@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useState } from 'react';
 import { FlipCard } from '@/components/FlipCard';
-import { useSpeechToText } from '@/hooks/useSpeechToText';
+import { DictationStatus, MicButton } from '@/components/speech/Dictation';
+import { useDictatedText } from '@/hooks/useDictatedText';
 import { parseFeedback, readPartialFeedback, type Feedback } from '@/lib/feedback';
 import { MAX_ANSWER_LENGTH } from '@/lib/inputLimits';
 import type { QAPair } from './types';
@@ -16,20 +17,14 @@ interface QuestionCardProps {
 
 const SIGNED_OUT_MESSAGE = 'You are signed out. Please sign in and try again.';
 
-const appendText = (answer: string, text: string) =>
-  [answer.trimEnd(), text.trim()].filter(Boolean).join(' ').slice(0, MAX_ANSWER_LENGTH);
-
 export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: QuestionCardProps) {
   const answerId = useId();
-  const [userAnswer, setUserAnswer] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isGettingFeedback, setIsGettingFeedback] = useState(false);
   /** What has arrived so far of the feedback that is being written. */
   const [partial, setPartial] = useState<Partial<Feedback>>({});
 
-  const speech = useSpeechToText((text) => {
-    setUserAnswer((answer) => appendText(answer, text));
-  });
+  const { text: userAnswer, setText: setUserAnswer, hasText, speech, finish } = useDictatedText(MAX_ANSWER_LENGTH);
 
   // Never keep the microphone on for a card that is out of view
   const { stop: stopListening } = speech;
@@ -38,10 +33,7 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
   }, [isActive, stopListening]);
 
   const handleFeedback = async () => {
-    // Include the phrase that is still being spoken
-    const finalAnswer = speech.isListening ? appendText(userAnswer, speech.interimText) : userAnswer;
-    setUserAnswer(finalAnswer);
-    speech.abort();
+    const finalAnswer = finish();
     setIsGettingFeedback(true);
     setPartial({});
     setError(null);
@@ -109,46 +101,18 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
             className="mt-6 w-full flex-1 resize-none rounded-lg border border-line bg-page p-4 leading-relaxed placeholder:text-muted focus:border-muted focus:outline-none disabled:opacity-60"
           />
 
-          {speech.isSupported && (
-            <p className="mt-2 min-h-5 text-sm text-muted">
-              {speech.error ??
-                (speech.isListening
-                  ? speech.interimText || 'Listening. Speak your answer.'
-                  : 'You can also speak. Your browser may send the audio to its speech service.')}
-            </p>
-          )}
+          <DictationStatus speech={speech} />
 
           <div className="mt-4 flex flex-wrap gap-1">
             <button
               type="button"
               onClick={handleFeedback}
-              disabled={isGettingFeedback || !(userAnswer + speech.interimText).trim()}
+              disabled={isGettingFeedback || !hasText}
               className="btn-primary"
             >
               {isGettingFeedback ? 'Reading your answer…' : qa.feedback ? 'Check again' : 'Get feedback'}
             </button>
-            {speech.isSupported && (
-              <button
-                type="button"
-                onClick={speech.isListening ? speech.stop : speech.start}
-                disabled={isGettingFeedback}
-                className={`btn-quiet gap-2 ${speech.isListening ? 'text-ink' : ''}`}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  className={`h-5 w-5 ${speech.isListening ? 'animate-pulse text-weak' : ''}`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                >
-                  <rect x="9" y="3" width="6" height="11" rx="3" />
-                  <path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3" />
-                </svg>
-                {speech.isListening ? 'Stop' : 'Speak'}
-              </button>
-            )}
+            <MicButton speech={speech} disabled={isGettingFeedback} />
             {flip}
           </div>
 
