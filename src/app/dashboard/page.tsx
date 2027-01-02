@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { InterviewList } from '@/components/interview/InterviewList';
+import type { InterviewListItem } from '@/lib/interview/types';
 import type { InterviewSession } from '@/lib/sessionTypes';
 import { calculateSessionScore } from '@/lib/utils/scoreCalculator';
 import { DashboardSummary } from '@/components/DashboardSummary';
@@ -9,6 +11,8 @@ import Link from 'next/link';
 
 export default function DashboardPage() {
   const [scoredSessions, setScoredSessions] = useState<ScoredSession[]>([]);
+  // null when they could not be loaded, which must not hide the practice sessions
+  const [interviews, setInterviews] = useState<InterviewListItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,7 +20,11 @@ export default function DashboardPage() {
     async function loadSessions() {
       try {
         // The API returns only the signed-in user's sessions
-        const response = await fetch('/api/sessions');
+        const [response, interviewsResponse] = await Promise.all([
+          fetch('/api/sessions'),
+          fetch('/api/interviews'),
+        ]);
+        if (interviewsResponse.ok) setInterviews((await interviewsResponse.json()).interviews);
         if (!response.ok) throw new Error(`Sessions API returned ${response.status}`);
 
         const { sessions }: { sessions: InterviewSession[] } = await response.json();
@@ -84,7 +92,13 @@ export default function DashboardPage() {
               />
             </div>
           )}
-          <h2 className="mt-14 mb-3 text-lg font-medium">Session history</h2>
+          {interviews && (
+            <>
+              <h2 className="mt-14 mb-3 text-lg font-medium">Mock interviews</h2>
+              <InterviewList interviews={interviews} />
+            </>
+          )}
+          <h2 className="mt-14 mb-3 text-lg font-medium">Practice sessions</h2>
           <SessionTable scoredSessions={scoredSessions} />
         </>
       )}
