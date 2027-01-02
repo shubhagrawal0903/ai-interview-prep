@@ -12,12 +12,13 @@ interface QuestionCardProps {
   qa: QAPair;
   number: number;
   isActive: boolean;
-  onFeedbackReceived: (userAnswer: string, feedback: string, isCorrectEnough: boolean) => void;
+  documentId?: string;
+  onFeedbackReceived: (userAnswer: string, feedback: Feedback) => void;
 }
 
 const SIGNED_OUT_MESSAGE = 'You are signed out. Please sign in and try again.';
 
-export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: QuestionCardProps) {
+export function QuestionCard({ qa, number, isActive, documentId, onFeedbackReceived }: QuestionCardProps) {
   const answerId = useId();
   const [error, setError] = useState<string | null>(null);
   const [isGettingFeedback, setIsGettingFeedback] = useState(false);
@@ -42,7 +43,7 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
       const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: qa.question, correctAnswer: qa.answer, userAnswer: finalAnswer }),
+        body: JSON.stringify({ question: qa.question, correctAnswer: qa.answer, userAnswer: finalAnswer, documentId }),
       });
 
       if (response.status === 401) {
@@ -63,8 +64,7 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
       }
 
       // Only a complete review is saved and scored
-      const { feedback, is_correct_enough } = parseFeedback(json);
-      onFeedbackReceived(finalAnswer, feedback, is_correct_enough);
+      onFeedbackReceived(finalAnswer, parseFeedback(json));
     } catch {
       setError('Failed to get feedback. Please try again.');
     } finally {
@@ -126,6 +126,11 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
                   {review.is_correct_enough ? 'Good answer' : 'Not there yet'}
                 </p>
                 <p className="mt-1.5 max-w-prose leading-relaxed whitespace-pre-wrap">{review.feedback}</p>
+                {review.pages && review.pages.length > 0 && (
+                  <p className="mt-3 text-muted">
+                    Read again in your notes: page {review.pages.join(', ')}
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -133,7 +138,7 @@ export function QuestionCard({ qa, number, isActive, onFeedbackReceived }: Quest
       )}
       back={(flip) => (
         <>
-          <p className="text-muted">Expected answer</p>
+          <p className="text-muted">Expected answer{qa.page && `, from page ${qa.page} of your notes`}</p>
           <p className="mt-3 mb-6 max-w-prose text-lg leading-relaxed break-words">{qa.answer}</p>
           <div className="-ml-3">{flip}</div>
         </>

@@ -1,17 +1,20 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import type { Feedback } from '@/lib/feedback';
 import { QuestionCard } from './QuestionCard';
 import type { QAPair } from './types';
 
 interface QuestionDeckProps {
   sessionId: string;
+  /** Set when the questions come from the user's notes. */
+  documentId?: string;
   qaPairs: QAPair[];
   activeIndex: number;
   isLoadingMore: boolean;
   onSelect: (index: number) => void;
   onLoadMore: () => void;
-  onFeedbackReceived: (index: number, userAnswer: string, feedback: string, isCorrectEnough: boolean) => void;
+  onFeedbackReceived: (index: number, userAnswer: string, feedback: Feedback) => void;
 }
 
 const CARDS_IN_VIEW = 2;
@@ -37,6 +40,7 @@ function statusOf(qa: QAPair): { label: string; className: string } {
 
 export function QuestionDeck({
   sessionId,
+  documentId,
   qaPairs,
   activeIndex,
   isLoadingMore,
@@ -87,6 +91,7 @@ export function QuestionDeck({
                 qa={qa}
                 number={index + 1}
                 isActive={offset === 0}
+                documentId={documentId}
                 onFeedbackReceived={(...result) => onFeedbackReceived(index, ...result)}
               />
             </div>
