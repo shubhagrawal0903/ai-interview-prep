@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Quiet neutrals. The only strong color in the app is the road on the home page. */
+/* Quiet neutrals. Strong colors belong to the road on the home page and to charts. */
 @theme {
   --color-page: #121211;
   --color-card: #1b1b19;
@@ -9,6 +9,15 @@
   --color-muted: #a09f97;
   --color-good: #9cc5a1;
   --color-weak: #dba18c;
+
+  /* Charts. Chosen from the colors of the road on the home page and tested for color blindness. */
+  --color-practice: #1f9aa3;
+  --color-interview: #d9822b;
+  --color-rest: #4d4d48;
+  --color-level-1: #1d5f65;
+  --color-level-2: #1f8790;
+  --color-level-3: #46b6bf;
+  --color-level-4: #8fd9df;
 }
 
 @theme inline {
