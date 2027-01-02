@@ -6,7 +6,7 @@ Practice for technical interviews with AI. Talk to an interviewer that asks foll
 - **RAG:** feedback on questions from your notes names the page to read again. In a small test the right page came first for 18 of 20 questions.
 - **Evals:** tests showed that an answer could tell the AI to mark it as correct. After the fix, the tricks that worked went from 4 of 6 to 0 of 6, on both models.
 
-**Live demo:** https://ai-interview-prep-seven-chi.vercel.app
+**Live demo:** https://rehearse-shubh.vercel.app
 
 ![Home page](docs/screenshots/home.jpg)
 
