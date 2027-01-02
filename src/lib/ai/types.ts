@@ -1,0 +1,7 @@
+export interface JsonRequest {
+  /** Short name of the expected reply, such as "feedback". */
+  name: string;
+  prompt: string;
+  /** JSON Schema of the reply. The root must be an object, and every object must forbid extra properties. */
+  schema: Record<string, unknown>;
+}
